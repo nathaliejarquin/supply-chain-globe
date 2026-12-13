@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supply chain globe</title>
+<meta name="claude:search" content="A dark, neon-cyan dotted 3D globe showing supply chain lanes with cash flow per route, consumer retail markets sized by B2C spend, social-listening ripples showing what shoppers talk about and buy by category, an art layer for art spend, trending art topics and the drawing subjects people most want (portraits, pets, florals, anime-style characters and more), a ranked list of B2C business opportunities to start now, between factories, suppliers, ports and distribution centres, with animated arcs. A day-by-day change ledger lets you step through history and see which lanes and sites changed. A connection panel loads objects from a Palantir Foundry ontology or pasted JSON. Similar to a command-centre or logistics control-tower map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: control-tower console, matching the user's reference screenshot
+   IDEA: a logistics command centre wall — the globe is the live board
+   PICTURE: dotted orthographic globe with lifted, flowing lane arcs
+   COLOUR/TYPE: abyss navy, cyan ink, amber for delayed, coral for disrupted; Chakra Petch + Inter, mono for figures
+   LAYOUT: header nav, title + stat pills, globe left + daily ledger right, filters under */
+:root{color-scheme:dark;--bg:#050b14;--panel:#0a1422;--line:#15324a;--cy:#2ef2ff;--cy2:#0fa8c4;--ink:#d8f6ff;--mut:#6f93a8;--amb:#ffc04d;--red:#ff5f7a;--grn:#8cff6a;--vio:#b78cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 700px at 40% 40%,#0a1d2e 0,var(--bg) 70%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:10px;padding:10px max(2vw,12px);border-bottom:1px solid var(--line);flex-wrap:wrap;background:#040a12cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px "Chakra Petch";letter-spacing:.06em;margin-right:8px}
+.logo i{width:32px;height:32px;border:1px solid var(--cy2);border-radius:8px;display:grid;place-items:center;font-style:normal;color:var(--cy)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#0b1828;border-radius:999px;padding:8px 14px;font:600 14px "Chakra Petch";letter-spacing:.04em;min-height:40px}
+.tab[aria-selected=true]{background:var(--cy);color:#022;border-color:var(--cy);box-shadow:0 0 18px #2ef2ff66}
+.hright{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:600 13px "JetBrains Mono";color:var(--cy);background:#081320;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);margin-right:6px;box-shadow:0 0 8px var(--grn)}
+</style>
+<header>
+  <div class="logo"><i>◎</i>SUPPLY // OS</div>
+  <nav role="tablist">
+    <button class="tab" role="tab" data-v="globe" aria-selected="true">Globe</button>
+    <button class="tab" role="tab" data-v="ledger" aria-selected="false">Change ledger</button>
+    <button class="tab" role="tab" data-v="opps" aria-selected="false">Opportunities <span id="oCount" class="cnt"></span></button>
+    <button class="tab" role="tab" data-v="network" aria-selected="false">Network</button>
+    <button class="tab" role="tab" data-v="foundry" aria-selected="false">Foundry sync</button>
+  </nav>
+  <div class="hright"><span class="pill" id="clock">--</span><span class="pill" id="srcPill"><span class="dot"></span>DEMO DATA</span></div>
+</header>
+
+<style>
+.titlebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px max(2vw,12px) 6px}
+.tag{border:1px solid var(--cy2);color:var(--cy);border-radius:999px;padding:4px 12px;font:700 12px "JetBrains Mono";letter-spacing:.08em}
+h1{font:700 clamp(24px,3vw,36px)/1.05 "Chakra Petch";margin:0;letter-spacing:.02em}
+.search{display:flex;border:1px solid var(--line);border-radius:999px;background:#081320;overflow:hidden;flex:1 1 220px;max-width:380px}
+.search input{flex:1;border:0;background:none;padding:10px 16px;font-size:16px;outline:none}
+.search button{border:0;background:#0d3140;color:var(--cy);font:700 13px "Chakra Petch";padding:0 18px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.stat{border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:#081320;font-size:12px;color:var(--mut);white-space:nowrap}
+.stat b{font:700 18px "JetBrains Mono";color:var(--cy);margin-right:6px}
+.stat.w b{color:var(--amb)}.stat.r b{color:var(--red)}
+</style>
+<div class="titlebar">
+  <span class="tag">CYBER // SUPPLY</span>
+  <h1>Global supply flows</h1>
+  <form class="search" id="sForm"><input id="sIn" placeholder="Search site, lane or country…" aria-label="Search"><button>GO</button></form>
+  <div class="stats" id="stats"></div>
+</div>
+
+<style>
+.view{display:none;padding:8px max(2vw,12px) 24px}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#0a1626,#060e19);overflow:hidden}
+.chead{display:flex;align-items:center;gap:8px 10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chead h2{font:700 15px "Chakra Petch";letter-spacing:.06em;margin:0 auto 0 0;text-transform:uppercase}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:#061020}
+.seg button,.chip{border:0;background:none;border-radius:999px;padding:6px 12px;font:600 12px "JetBrains Mono";color:var(--mut);min-height:32px}
+.seg button[aria-pressed=true]{background:var(--cy);color:#022}
+.chip{border:1px solid var(--line);color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--cy);color:var(--cy);box-shadow:inset 0 0 12px #2ef2ff33}
+.fig{position:relative;height:clamp(380px,62vh,680px)}
+.fig::after{content:'';position:absolute;inset:12px;pointer-events:none;--c:#2ef2ff88;background:linear-gradient(var(--c),var(--c)) left top/24px 1.5px,linear-gradient(var(--c),var(--c)) left top/1.5px 24px,linear-gradient(var(--c),var(--c)) right top/24px 1.5px,linear-gradient(var(--c),var(--c)) right top/1.5px 24px,linear-gradient(var(--c),var(--c)) left bottom/24px 1.5px,linear-gradient(var(--c),var(--c)) left bottom/1.5px 24px,linear-gradient(var(--c),var(--c)) right bottom/24px 1.5px,linear-gradient(var(--c),var(--c)) right bottom/1.5px 24px;background-repeat:no-repeat}
+.fig{background:radial-gradient(60% 70% at 50% 50%,#0a2236 0,transparent 70%)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.hud{position:absolute;left:14px;top:12px;display:grid;gap:6px;pointer-events:none}
+.hud span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:600 11px "JetBrains Mono";color:var(--mut);background:#050c16cc;width:max-content}
+.hud b{color:var(--cy)}
+.zoom{position:absolute;right:14px;top:12px;display:grid;gap:8px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#081320;font-size:18px}
+.tip{position:absolute;pointer-events:none;background:#04101cee;border:1px solid var(--cy2);border-radius:10px;padding:8px 10px;font-size:13px;display:none;max-width:260px;z-index:3}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:10px;border-top:1px solid var(--line);font:600 12px "JetBrains Mono";color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font:600 13px "JetBrains Mono"}
+</style>
+<section class="view on" id="v-globe">
+ <div class="grid">
+  <div class="card">
+   <div class="chead">
+    <h2><span class="dot"></span>Global overview</h2>
+    <div class="seg" id="modeSeg">
+     <button data-m="all" aria-pressed="true">ALL</button><button data-m="Ocean" aria-pressed="false">OCEAN</button><button data-m="Air" aria-pressed="false">AIR</button><button data-m="Rail" aria-pressed="false">RAIL</button><button data-m="Truck" aria-pressed="false">TRUCK</button><button data-m="Retail" aria-pressed="false">RETAIL</button>
+    </div>
+    <div class="seg" id="layerSeg" aria-label="Map layer"><button data-l="routes" aria-pressed="false">ROUTES</button><button data-l="cash" aria-pressed="true">CASH $</button><button data-l="b2c" aria-pressed="false">B2C SPEND</button><button data-l="social" aria-pressed="false">SOCIAL</button><button data-l="art" aria-pressed="false">ART</button></div>
+    <button class="chip" id="chLabels" aria-pressed="true">⌖ LABELS</button>
+    <button class="chip" id="chChanged" aria-pressed="false">⚡ CHANGED ON DAY</button>
+    <button class="chip" id="chRisk" aria-pressed="false">⚠ AT RISK</button>
+    <button class="chip" id="chAuto" aria-pressed="true">⟳ AUTO</button>
+   </div>
+   <div class="fig" id="fig">
+    <canvas id="cv" aria-label="Interactive globe of supply lanes; drag to rotate"></canvas>
+    <div class="loading" id="loading">Plotting land…</div>
+    <div class="hud"><span>AS OF // <b id="hudDate">-</b></span><span>LANES // <b id="hudLanes">0</b></span><span>SITES // <b id="hudNodes">0</b></span></div>
+    <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset" aria-label="Reset view">↻</button></div>
+    <div class="tip" id="tip"></div>
+   </div>
+   <div class="legend" id="legend"></div>
+  </div>
+
+<style>
+.side{display:flex;flex-direction:column;max-height:calc(62vh + 120px);min-height:420px}
+.dstep{display:flex;align-items:center;gap:6px}
+.dstep button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#081320}
+.dstep input{background:#081320;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;color-scheme:dark}
+.feed{overflow:auto;flex:1;padding:6px 10px 12px}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 8px;border-bottom:1px solid #10263a;border-radius:10px;cursor:pointer}
+.ev:hover{background:#0c2034}
+.badge{font:700 10px "JetBrains Mono";padding:3px 7px;border-radius:6px;height:max-content;align-self:start;margin-top:2px}
+.ADDED{background:#183d18;color:var(--grn)}.REMOVED{background:#3d1520;color:var(--red)}.MODIFIED{background:#132f40;color:var(--cy)}
+.ev .t{font-weight:600;font-size:14px}
+.ev .d{grid-column:2;font-size:12.5px;color:var(--mut)}
+.ev .d s{color:#a26}
+.empty{color:var(--mut);padding:30px 10px;text-align:center}
+.pane{display:flex;flex-direction:column;flex:1;min-height:0}.pane[hidden]{display:none}
+.stat.p b{color:#ff6bd5}
+.rsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 4px 12px}.rsum div{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:11px;color:var(--mut)}.rsum b{display:block;font:700 16px "JetBrains Mono";color:#ff6bd5}.rsum .r b{color:var(--red)}
+.mk{padding:10px 8px;border-bottom:1px solid #10263a;border-radius:10px;cursor:pointer}.mk:hover{background:#0c2034}
+.mt{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}.mt b{font:700 14px "JetBrains Mono";color:#ff9be6;white-space:nowrap}
+.bar{position:relative;height:6px;background:#10263a;border-radius:3px;margin:6px 0}.bar i{position:absolute;left:0;top:0;bottom:0;background:#ff6bd5;border-radius:3px}.bar i.rk{background:var(--red)}
+.mm{font:500 11.5px "JetBrains Mono";color:var(--mut)}.red{color:var(--red)}.mk p{margin:6px 0 0;font-size:13px;color:#b9d6e3}.foot{font-size:11.5px;color:var(--mut);padding:8px 4px}
+.fan{display:grid;grid-template-columns:22px minmax(0,1fr) 46px 62px;gap:8px;align-items:center;padding:5px 4px}.fan .fr{font:700 13px "JetBrains Mono";color:var(--mut)}.fan .fn{font-size:13px;font-weight:600}.fan .bar{margin:4px 0 2px}.fan b{font:700 12px "JetBrains Mono";text-align:right}.fan>em{font:600 10.5px "JetBrains Mono";font-style:normal;text-align:right}.fm{font:500 10.5px "JetBrains Mono";color:var(--mut)}
+.fx{font-size:12px;color:#cde6ef;margin:2px 0}
+.fg{font:500 10px "JetBrains Mono";color:var(--mut);margin-left:2px}
+.ip{font:700 9px "JetBrains Mono";font-style:normal;border:1px solid var(--amb);color:var(--amb);border-radius:4px;padding:0 4px;margin-left:4px;cursor:help}
+.sh{font:600 11px "JetBrains Mono";color:var(--mut);padding:10px 4px 6px;letter-spacing:.04em}
+.cat{display:grid;grid-template-columns:96px minmax(0,1fr) 62px 62px;align-items:center;gap:8px;padding:4px;font-size:12.5px}.cat .bar{margin:0}.cat b{font:700 12px "JetBrains Mono";text-align:right}.cat em{font:600 10.5px "JetBrains Mono";font-style:normal;text-align:right}
+.up{color:var(--grn)}.dn{color:var(--red)}
+.stk{display:flex;height:7px;border-radius:4px;overflow:hidden;margin:6px 0;gap:1px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chips span{border:1px solid;border-radius:999px;padding:2px 8px;font:600 11px "JetBrains Mono"}.chips em{font-style:normal}
+.spark{display:flex;align-items:flex-end;gap:2px;height:44px;padding:8px 14px 0}
+.spark div{flex:1;background:#1a4258;border-radius:2px 2px 0 0;cursor:pointer;min-height:2px}
+.spark div.on{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.sparkcap{display:flex;justify-content:space-between;padding:2px 14px 8px;font:500 10px "JetBrains Mono";color:var(--mut)}
+</style>
+  <div class="card side">
+   <div class="chead"><div class="seg" id="sideSeg"><button data-s="changes" aria-pressed="true">CHANGES</button><button data-s="retail" aria-pressed="false">RETAIL</button><button data-s="social" aria-pressed="false">SOCIAL</button><button data-s="art" aria-pressed="false">ART</button></div>
+    <div class="dstep"><button id="dPrev" aria-label="Previous day">‹</button><input type="date" id="dIn" aria-label="Ledger date"><button id="dNext" aria-label="Next day">›</button></div>
+   </div>
+   <div id="pChanges" class="pane"><div class="spark" id="spark" title="Changes per day, last 30 days"></div>
+   <div class="sparkcap"><span id="spA"></span><span>changes / day</span><span id="spB"></span></div>
+   <div class="feed" id="feed"></div></div>
+   <div id="pRetail" class="pane feed" hidden></div>
+   <div id="pSocial" class="pane feed" hidden></div>
+   <div id="pArt" class="pane feed" hidden></div>
+  </div>
+ </div>
+ <p class="mono" style="color:var(--mut);font-size:12px;margin:10px 4px">Sample network and 30 days of generated change history. Connect Foundry or paste your own export in “Foundry sync”.</p>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 12px "JetBrains Mono";color:var(--mut);padding:10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0a1626}
+td{padding:9px 10px;border-bottom:1px solid #10263a}
+td.n{text-align:right;font-family:"JetBrains Mono";white-space:nowrap}
+.tw{max-height:70vh;overflow:auto}
+.st{font:700 11px "JetBrains Mono";padding:2px 8px;border-radius:6px}
+.st.ACTIVE{color:var(--cy);background:#0e2c3a}.st.DELAYED{color:var(--amb);background:#3a2c0e}.st.DISRUPTED{color:var(--red);background:#3d1520}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.btn{border:1px solid var(--cy2);background:#0b2735;color:var(--cy);border-radius:10px;padding:9px 14px;font:700 13px "Chakra Petch";letter-spacing:.04em;min-height:40px}
+.btn.alt{border-color:var(--line);background:#081320;color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-ledger">
+ <div class="card"><div class="chead"><h2>Change ledger · all days</h2>
+  <div class="tools"><select id="lType" class="btn alt" aria-label="Change type"><option value="">All types</option><option>ADDED</option><option>REMOVED</option><option>MODIFIED</option></select><button class="btn" id="cpLedger">Copy as JSON</button></div></div>
+  <div class="tw"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Entity</th><th>Field</th><th>Old</th><th>New</th><th>Source</th></tr></thead><tbody id="lBody"></tbody></table></div>
+ </div>
+</section>
+
+<style>
+.cnt{font:700 11px "JetBrains Mono";background:#ff6bd5;color:#200;border-radius:999px;padding:1px 7px;margin-left:4px}
+.tab[aria-selected=true] .cnt{background:#022;color:var(--cy)}
+.osum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:4px 0 14px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.op{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#0b1a2c,#071120);padding:16px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.op::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--oc,#2ef2ff);box-shadow:0 0 14px var(--oc,#2ef2ff)}
+.oh{display:flex;gap:10px;align-items:flex-start}.ork{font:700 22px "JetBrains Mono";color:var(--oc);min-width:34px}
+.op h3{margin:0;font:700 17px/1.25 "Chakra Petch"}.op .wh{color:var(--mut);font-size:13px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font:600 11px "JetBrains Mono";color:var(--ink)}
+.tags .q{border-color:#8cff6a88;color:var(--grn)}
+.ost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ost div{background:#061020;border:1px solid #10263a;border-radius:10px;padding:6px 8px;font-size:11px;color:var(--mut)}.ost b{display:block;font:700 14px "JetBrains Mono";color:var(--ink)}
+.est{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #10263a;padding-top:8px}.est b{font:700 20px "JetBrains Mono";color:var(--oc)}.est span{font-size:12px;color:var(--mut)}
+.op ol{margin:0;padding-left:20px;font-size:13.5px;color:#cde6ef}.op ol li{margin:2px 0}
+.op .btn{align-self:flex-start}
+</style>
+<section class="view" id="v-opps">
+ <div class="card"><div class="chead"><h2>B2C opportunities you can start now</h2>
+  <div class="seg" id="oSeg"><button data-o="all" aria-pressed="true">ALL</button><button data-o="low" aria-pressed="false">LOW CAPITAL &lt;$2K</button><button data-o="quick" aria-pressed="false">START THIS WEEK</button><button data-o="goods" aria-pressed="false">CONSUMER GOODS</button><button data-o="art" aria-pressed="false">ART</button></div></div>
+  <div style="padding:14px 16px 18px"><div class="osum" id="oSum"></div><div class="ogrid" id="oGrid"></div>
+  <p class="foot" style="margin-top:14px">Ranked from the sample spend, social, art and supply data shown in this demo, as of the selected date. Revenue figures are rough capture estimates (a small share of the category's weekly spend in that market), not forecasts. Drawing-subject ideas involving characters, teams, idols or musicians must use original work or a licence. Start-up costs are typical ranges for a basic launch and vary by country. Solo sales figures are capped at what one person can realistically fulfil. Check local licensing, tax and food-safety rules, and validate demand before committing money.</p></div>
+ </div>
+</section>
+
+<section class="view" id="v-network">
+ <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div class="card"><div class="chead"><h2>Sites</h2></div><div class="tw"><table class="stack"><thead><tr><th>Site</th><th>Type</th><th>Country</th><th>Risk</th><th>B2C $/wk</th></tr></thead><tbody id="nBody"></tbody></table></div></div>
+  <div class="card"><div class="chead"><h2>Lanes</h2></div><div class="tw"><table class="stack"><thead><tr><th>Lane</th><th>Mode</th><th>Status</th><th>Lead (d)</th><th>TEU/wk</th><th>Cash $/wk</th></tr></thead><tbody id="laBody"></tbody></table></div></div>
+ </div>
+</section>
+
+<style>
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.form{padding:16px;display:grid;gap:12px}
+.form label{display:grid;gap:4px;font:600 12px "JetBrains Mono";color:var(--mut)}
+.form input,.form textarea,.form select{background:#061020;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px Inter;color:var(--ink)}
+.form textarea{min-height:150px;font:13px "JetBrains Mono"}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.msg{font:13px "JetBrains Mono";padding:10px 12px;border-radius:10px;background:#061020;border:1px solid var(--line);white-space:pre-wrap;color:var(--mut)}
+.msg.ok{color:var(--grn);border-color:#2a5a2a}.msg.err{color:var(--red);border-color:#5a2a35}
+pre{background:#040b15;border:1px solid var(--line);border-radius:10px;padding:12px;font:12.5px/1.5 "JetBrains Mono";overflow-x:auto;margin:0;color:#bfe9f5}
+.note{color:var(--mut);font-size:13.5px;margin:0}
+</style>
+<section class="view" id="v-foundry">
+ <div class="fgrid">
+  <div class="card"><div class="chead"><h2>Foundry ontology connection</h2></div>
+   <form class="form" id="fForm">
+    <label>HOSTNAME<input id="fHost" placeholder="yourco.palantirfoundry.com" autocomplete="off"></label>
+    <label>ONTOLOGY API NAME OR RID<input id="fOnt" placeholder="supply-chain"></label>
+    <div class="row"><label style="flex:1">SITE OBJECT TYPE<input id="fNode" value="supplyNode"></label><label style="flex:1">LANE OBJECT TYPE<input id="fLane" value="supplyLane"></label><label style="flex:1">CHANGE OBJECT TYPE<input id="fChg" value="supplyChainChange"></label></div>
+    <label>BEARER TOKEN (kept in memory only, never saved)<input id="fTok" type="password" autocomplete="off"></label>
+    <div class="row"><button class="btn">Load from Foundry</button><button type="button" class="btn alt" id="fDemo">Back to demo data</button></div>
+    <div class="msg" id="fMsg">Not connected. Showing demo data.</div>
+    <p class="note">Live calls only work where this page is self-hosted on an origin allowed in your Foundry CORS policy. Inside the Claude viewer, outbound requests are blocked, so use the JSON import on the right.</p>
+   </form>
+  </div>
+  <div class="card"><div class="chead"><h2>Import / export</h2></div>
+   <div class="form">
+    <label>PASTE JSON: {"nodes":[…],"lanes":[…],"changes":[…]} or Foundry list responses<textarea id="jIn" spellcheck="false"></textarea></label>
+    <div class="row"><button class="btn" id="jLoad">Import JSON</button><button class="btn alt" id="jCopy">Copy current day’s changes</button><button class="btn alt" id="jSample">Insert sample</button></div>
+    <div class="msg" id="jMsg">Expected fields are listed in the integration guide.</div>
+    <label>APPLY-ACTION CALL FOR THE SELECTED DAY (first change)</label>
+    <pre id="curl"></pre>
+   </div>
+  </div>
+ </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'), ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const TODAY=ymd(new Date());
+
+/* ---------- demo network ---------- */
+const N0=[["SZX-F1","Shenzhen electronics plant","Factory","CN",22.54,114.06],["SHA-P","Port of Shanghai","Port","CN",31.23,121.47],["PUS-P","Port of Busan","Port","KR",35.10,129.04],["HSC-S","Hsinchu wafer supplier","Supplier","TW",24.80,120.97],["PEN-F","Penang assembly","Factory","MY",5.41,100.33],["SIN-H","Singapore hub","Port","SG",1.29,103.85],["SGN-F","Ho Chi Minh plant","Factory","VN",10.82,106.63],["MAA-S","Chennai castings supplier","Supplier","IN",13.08,80.27],["RTM-P","Port of Rotterdam","Port","NL",51.92,4.48],["HAM-D","Hamburg DC","DC","DE",53.55,9.99],["STR-S","Stuttgart drivetrain supplier","Supplier","DE",48.78,9.18],["MTY-F","Monterrey plant","Factory","MX",25.69,-100.32],["LAX-P","Port of Los Angeles","Port","US",33.74,-118.27],["MEM-D","Memphis DC","DC","US",35.15,-90.05],["CHI-D","Chicago DC","DC","US",41.88,-87.63],["EWR-D","Newark DC","DC","US",40.73,-74.17],["SSZ-P","Port of Santos","Port","BR",-23.96,-46.33],["DUR-P","Port of Durban","Port","ZA",-29.86,31.02],["JEA-H","Jebel Ali hub","Port","AE",25.01,55.06],["SYD-D","Sydney DC","DC","AU",-33.87,151.21],["TYO-S","Tokyo sensor supplier","Supplier","JP",35.68,139.69],["GDL-S","Guadalajara PCB supplier","Supplier","MX",20.66,-103.35],
+["MKT-USW","US West consumers","Market","US",34.05,-118.24,46],["MKT-USM","US Midwest consumers","Market","US",39.96,-83.0,31],["MKT-USNE","US Northeast consumers","Market","US",42.36,-71.06,52],["MKT-USS","US South consumers","Market","US",32.78,-96.8,38],["MKT-MEX","Mexico consumers","Market","MX",19.43,-99.13,12],["MKT-BR","Brazil consumers","Market","BR",-22.9,-43.2,11],["MKT-UK","UK consumers","Market","GB",51.51,-0.13,27],["MKT-DE","Germany consumers","Market","DE",52.52,13.40,24],["MKT-FR","France consumers","Market","FR",48.86,2.35,19],["MKT-GCC","Gulf consumers","Market","SA",24.71,46.68,9],["MKT-IN","India consumers","Market","IN",19.08,72.88,14],["MKT-CN","China consumers","Market","CN",39.90,116.40,41],["MKT-JP","Japan consumers","Market","JP",34.69,135.50,22],["MKT-KR","Korea consumers","Market","KR",37.57,126.98,10],["MKT-AU","Australia consumers","Market","AU",-37.81,144.96,8],["MKT-SEA","Southeast Asia consumers","Market","ID",-6.2,106.85,13]];
+const L0=[["HSC-S","SZX-F1","Air"],["TYO-S","SZX-F1","Air"],["SZX-F1","SHA-P","Truck"],["SHA-P","LAX-P","Ocean"],["PUS-P","LAX-P","Ocean"],["TYO-S","PUS-P","Ocean"],["SGN-F","SIN-H","Ocean"],["PEN-F","SIN-H","Truck"],["SIN-H","RTM-P","Ocean"],["SIN-H","JEA-H","Ocean"],["MAA-S","JEA-H","Ocean"],["JEA-H","RTM-P","Ocean"],["RTM-P","HAM-D","Rail"],["STR-S","HAM-D","Rail"],["STR-S","MTY-F","Air"],["GDL-S","MTY-F","Truck"],["MTY-F","MEM-D","Truck"],["LAX-P","MEM-D","Rail"],["LAX-P","CHI-D","Rail"],["MEM-D","EWR-D","Truck"],["CHI-D","EWR-D","Truck"],["SSZ-P","RTM-P","Ocean"],["DUR-P","RTM-P","Ocean"],["SIN-H","SYD-D","Ocean"],["SHA-P","SYD-D","Ocean"],["HSC-S","PEN-F","Air"],["MAA-S","PEN-F","Ocean"],["SSZ-P","EWR-D","Ocean"],["DUR-P","JEA-H","Ocean"],["SGN-F","LAX-P","Ocean"],
+["LAX-P","MKT-USW","Retail"],["CHI-D","MKT-USM","Retail"],["MEM-D","MKT-USM","Retail"],["EWR-D","MKT-USNE","Retail"],["MEM-D","MKT-USS","Retail"],["MTY-F","MKT-USS","Retail"],["MTY-F","MKT-MEX","Retail"],["SSZ-P","MKT-BR","Retail"],["RTM-P","MKT-UK","Retail"],["HAM-D","MKT-DE","Retail"],["RTM-P","MKT-FR","Retail"],["JEA-H","MKT-GCC","Retail"],["JEA-H","MKT-IN","Retail"],["SHA-P","MKT-CN","Retail"],["PUS-P","MKT-JP","Retail"],["PUS-P","MKT-KR","Retail"],["SYD-D","MKT-AU","Retail"],["SIN-H","MKT-SEA","Retail"]];
+
+let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647, pick=a=>a[Math.floor(rnd()*a.length)];
+function demo(){
+  rs=7;
+  const nodes=N0.map(([nodeId,name,type,country,lat,lon,sp])=>({nodeId,name,type,country,lat,lon,riskScore:type==='Market'?'':Math.round(20+rnd()*40),...(type==='Market'?{b2cSpendUsdWk:Math.round(sp*1e6*(0.9+rnd()*0.2)),ecomShare:Math.round(22+rnd()*30)}:{})}));
+  const lanes=L0.map(([f,t,mode],i)=>({laneId:`LN-${100+i}`,fromNodeId:f,toNodeId:t,mode,status:'ACTIVE',leadTimeDays:mode==='Ocean'?Math.round(18+rnd()*20):mode==='Air'?Math.round(2+rnd()*3):Math.round(2+rnd()*6),volumeTeuWk:mode==='Retail'?'':Math.round(20+rnd()*300),valuePerTeuUsd:mode==='Retail'?'':mode==='Air'?Math.round(220e3+rnd()*180e3):mode==='Ocean'?Math.round(40e3+rnd()*50e3):Math.round(50e3+rnd()*70e3),present:i<27||i>=30}));
+  const changes=[];let id=1;const start=addDays(TODAY,-29);
+  const late={27:addDays(TODAY,-20),28:addDays(TODAY,-9),29:addDays(TODAY,-2)}, removeAt={day:addDays(TODAY,-13),idx:22};
+  const st={nodes:structuredClone(nodes),lanes:structuredClone(lanes)};
+  const rec=(date,entityType,entityId,changeType,field,oldValue,newValue,source)=>changes.push({changeId:`CHG-${String(id++).padStart(5,'0')}`,changeDate:date,entityType,entityId,changeType,field,oldValue,newValue,source});
+  for(let k=0;k<30;k++){
+    const date=addDays(start,k);
+    for(const [i,d] of Object.entries(late)) if(d===date){const l=st.lanes[i];l.present=true;rec(date,'Lane',l.laneId,'ADDED','*','',`${l.fromNodeId} → ${l.toNodeId} (${l.mode})`,'ERP: SAP S/4 PO sync')}
+    if(removeAt.day===date){const l=st.lanes[removeAt.idx];l.present=false;rec(date,'Lane',l.laneId,'REMOVED','*',`${l.fromNodeId} → ${l.toNodeId}`,'','Contract system')}
+    const n=4+Math.floor(rnd()*6);
+    for(let j=0;j<n;j++){
+      const r=rnd(), all=st.lanes.filter(l=>l.present), live=all.filter(l=>l.mode!=='Retail');
+      if(r<.36){const l=pick(all),o=l.status,nv=o==='ACTIVE'?(rnd()<.7?'DELAYED':'DISRUPTED'):'ACTIVE';l.status=nv;rec(date,'Lane',l.laneId,'MODIFIED','status',o,nv,pick(['TMS: carrier ETA feed','Port congestion feed','Control-tower analyst']))}
+      else if(r<.56){const l=pick(live),o=l.leadTimeDays,nv=Math.max(1,o+pick([-3,-2,-1,1,2,4,6]));l.leadTimeDays=nv;rec(date,'Lane',l.laneId,'MODIFIED','leadTimeDays',o,nv,'TMS: carrier ETA feed')}
+      else if(r<.74){const l=pick(live),o=l.volumeTeuWk,nv=Math.max(5,Math.round(o*(0.75+rnd()*0.5)));l.volumeTeuWk=nv;rec(date,'Lane',l.laneId,'MODIFIED','volumeTeuWk',o,nv,'ERP: SAP S/4 PO sync')}
+      else if(r<.78){const s=pick(st.nodes.filter(n=>n.type!=='Market')),o=s.riskScore,nv=Math.min(99,Math.max(1,o+pick([-8,-5,4,7,12])));s.riskScore=nv;rec(date,'Site',s.nodeId,'MODIFIED','riskScore',o,nv,'Supplier risk model')}
+      else{const m=pick(st.nodes.filter(n=>n.type==='Market')),o=m.b2cSpendUsdWk,nv=Math.round(o*(0.88+rnd()*0.26));m.b2cSpendUsdWk=nv;rec(date,'Site',m.nodeId,'MODIFIED','b2cSpendUsdWk',o,nv,'POS + e-commerce sales feed')}
+    }
+  }
+  return {nodes,lanes,changes,source:'DEMO DATA'};
+}
+
+/* state as of a date = base state with every change up to that date replayed */
+let DATA, MIN, MAX;
+function stateAt(date){
+  const nodes=structuredClone(DATA.nodes), lanes=structuredClone(DATA.lanes);
+  const nm=new Map(nodes.map(n=>[n.nodeId,n])), lm=new Map(lanes.map(l=>[l.laneId,l]));
+  for(const c of DATA.changes){ if(c.changeDate>date)break;
+    const t=c.entityType==='Lane'?lm.get(c.entityId):nm.get(c.entityId); if(!t)continue;
+    if(c.changeType==='ADDED')t.present=true; else if(c.changeType==='REMOVED')t.present=false; else t[c.field]=isNaN(+c.newValue)?c.newValue:+c.newValue;
+  }
+  return {nodes,lanes:lanes.filter(l=>l.present!==false),nm};
+}
+function setData(d){
+  d.changes.sort((a,b)=>a.changeDate<b.changeDate?-1:a.changeDate>b.changeDate?1:0);
+  // base state = state before the first change: undo modifications backwards
+  DATA=d; const nm=new Map(d.nodes.map(n=>[n.nodeId,n])), lm=new Map(d.lanes.map(l=>[l.laneId,l]));
+  if(d.source!=='DEMO DATA'){ for(const c of [...d.changes].reverse()){const t=c.entityType==='Lane'?lm.get(c.entityId):nm.get(c.entityId);if(!t)continue;
+      if(c.changeType==='ADDED')t.present=false;else if(c.changeType==='REMOVED')t.present=true;else t[c.field]=isNaN(+c.oldValue)?c.oldValue:+c.oldValue;} }
+  const ds=d.changes.map(c=>c.changeDate); MIN=ds[0]||TODAY; MAX=ds.length?ds[ds.length-1]:TODAY; if(MAX<TODAY&&d.source==='DEMO DATA')MAX=TODAY;
+  $('#dIn').min=MIN;$('#dIn').max=MAX; sel=MAX; $('#srcPill').innerHTML=`<span class="dot"></span>${esc(d.source)}`; refresh();
+}
+
+/* ---------- cash + retail analysis ---------- */
+const fm=v=>{v=+v||0;return v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v<1e4?(v/1e3).toFixed(1).replace('.0',''):Math.round(v/1e3))+'K':'$'+Math.round(v)};
+const pct=v=>(v*100).toFixed(1)+'%', fv=(f,v)=>/Usd/.test(f)&&v!==''&&!isNaN(+v)?fm(v):v;
+function analyse(S,P){
+  const nm=S.nm, cash=new Map(), inb=new Map();
+  for(const l of S.lanes){if(!inb.has(l.toNodeId))inb.set(l.toNodeId,[]);inb.get(l.toNodeId).push(l)}
+  for(const l of S.lanes){let v;
+    if(l.cashUsdWk!=null&&l.cashUsdWk!=='')v=+l.cashUsdWk;
+    else if(l.mode==='Retail')v=(+nm.get(l.toNodeId)?.b2cSpendUsdWk||0)/(inb.get(l.toNodeId)||[1]).length;
+    else v=(+l.volumeTeuWk||0)*(+l.valuePerTeuUsd||60000);
+    cash.set(l.laneId,v)}
+  const sev={ACTIVE:0,DELAYED:1,DISRUPTED:2}, risk=new Map(), mk=S.nodes.filter(n=>n.type==='Market');
+  for(const m of mk){let worst=null;const seen=new Set(),q=[m.nodeId];
+    while(q.length){const id=q.shift();for(const l of inb.get(id)||[]){if(seen.has(l.laneId))continue;seen.add(l.laneId);if(!worst||(sev[l.status]||0)>(sev[worst.status]||0))worst=l;q.push(l.fromNodeId)}}
+    const sp=+m.b2cSpendUsdWk||0, f=worst?.status==='DISRUPTED'?.35:worst?.status==='DELAYED'?.12:0, pv=+P?.nm.get(m.nodeId)?.b2cSpendUsdWk||0;
+    risk.set(m.nodeId,{m,spend:sp,atRisk:sp*f,worst:f?worst:null,wow:pv?(sp-pv)/pv:0,feeders:(inb.get(m.nodeId)||[]).map(l=>l.fromNodeId)})}
+  const sup=S.lanes.filter(l=>l.mode!=='Retail').map(l=>cash.get(l.laneId)).sort((a,b)=>b-a), sps=mk.map(m=>+m.b2cSpendUsdWk||0).sort((a,b)=>b-a);
+  return {cash,risk,maxCash:Math.max(1,...cash.values()),cashTop:sup.length?sup[Math.min(5,sup.length-1)]:Infinity,maxSpend:Math.max(1,...sps),spendTop:sps.length?sps[Math.min(7,sps.length-1)]:Infinity,
+    supplyCash:sup.reduce((a,b)=>a+b,0),b2c:sps.reduce((a,b)=>a+b,0),atRisk:[...risk.values()].reduce((a,r)=>a+r.atRisk,0)};
+}
+function implication(r){
+  const nm=S.nm, m=r.m, ln=l=>`${nm.get(l.fromNodeId)?.name||l.fromNodeId} → ${nm.get(l.toNodeId)?.name||l.toNodeId}`;
+  if(r.worst?.status==='DISRUPTED'){
+    const alt=S.nodes.filter(n=>(n.type==='DC'||n.type==='Port')&&!r.feeders.includes(n.nodeId)&&n.nodeId!==r.worst.fromNodeId&&n.nodeId!==r.worst.toNodeId)
+      .sort((a,b)=>d3.geoDistance([a.lon,a.lat],[m.lon,m.lat])-d3.geoDistance([b.lon,b.lat],[m.lon,m.lat]))[0];
+    return `${ln(r.worst)} is disrupted upstream. About ${fm(r.atRisk)}/wk of shelf and online sales face stock-outs; rebalance from ${alt?alt.name:'another DC'} or air-freight top sellers.`}
+  if(r.worst?.status==='DELAYED')return `${ln(r.worst)} is delayed (${r.worst.leadTimeDays} d lead time). Protect in-stock on fast movers; ${m.ecomShare}% of spend is online, so ship-from-store and longer delivery promises can cover gaps.`;
+  if(r.wow>.05)return `Spend up ${pct(r.wow)} week on week with healthy supply. Pre-position stock and raise replenishment on its feeder lanes.`;
+  if(r.wow<-.05)return `Spend down ${pct(-r.wow)} week on week. Slow inbound to avoid excess inventory and plan markdowns.`;
+  return 'Supply healthy and demand steady. No action needed.';
+}
+
+/* ---------- social listening (sample model, seeded per market and date) ---------- */
+const CATS=[['Electronics','#2ef2ff'],['Apparel','#b78cff'],['Grocery','#8cff6a'],['Beauty','#ff6bd5'],['Home','#ffc04d'],['Toys & gaming','#ff8a5c']];
+const TOPICS={'Electronics':['AI phones','noise-cancelling earbuds','budget laptops','smartwatches'],'Apparel':['winter outerwear','running shoes','secondhand fashion','athleisure'],'Grocery':['food prices','private label','meal kits','holiday baking'],'Beauty':['SPF skincare','fragrance gift sets','clean beauty'],'Home':['air fryers','smart home','space heaters'],'Toys & gaming':['console bundles','holiday toys','board games']};
+const hrng=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
+const ARTCATS=[['Prints & posters','#ffd36b'],['Original artworks','#ff6bd5'],['Art supplies','#2ef2ff'],['Collectibles','#b78cff'],['Exhibitions & fairs','#8cff6a'],['Digital art','#ff8a5c']];
+const ARTTOPICS={'Prints & posters':['limited-edition prints','vintage posters','framed wall art'],'Original artworks':['emerging artists','affordable originals','abstract painting'],'Art supplies':['watercolor sets','acrylic pouring','sketchbooks'],'Collectibles':['designer toys','sculpture editions','trading card art'],'Exhibitions & fairs':['art fair week','museum blockbusters','gallery openings'],'Digital art':['AI art debate','digital prints','generative art']};
+// drawing subjects people want art of: [subject, group, global weight, regional multipliers by country, licensed-IP?]
+const FANS=[
+['Custom portraits','People',1.3,{US:1.2,BR:1.2,MX:1.2,IN:1.3},0],['Couples & family portraits','People',1.0,{US:1.2,MX:1.3,BR:1.3,IN:1.4,ID:1.2},0],['Anime-style characters','People',1.2,{JP:2,KR:1.4,ID:1.7,MX:1.4,BR:1.3,FR:1.3,CN:1.5},0],
+['Fan characters (games, comics, anime)','People',.9,{US:1.3,JP:1.6,KR:1.3,CN:1.4,BR:1.2},1],['K-pop & music idols','People',.6,{KR:2.6,ID:1.9,JP:1.3,MX:1.2},1],['Sports stars & clubs','People',.6,{GB:2,BR:2.2,DE:1.7,FR:1.5,MX:1.6,SA:1.5,IN:2,AU:1.5},1],
+['Pet portraits','Animals',1.3,{US:1.4,GB:1.5,AU:1.4,DE:1.3},0],['Cats','Animals',.9,{JP:1.5,KR:1.2,GB:1.1,US:1.1},0],['Wildlife','Animals',.8,{AU:1.6,DE:1.1,GB:1.1,IN:1.2},0],['Birds','Animals',.5,{GB:1.4,AU:1.4},0],['Horses','Animals',.4,{SA:2,DE:1.3,US:1.1},0],['Ocean life','Animals',.6,{AU:1.6,ID:1.3,JP:1.2},0],
+['Cityscapes & landmarks','Places',.8,{FR:1.6,SA:1.3,CN:1.2,GB:1.2},0],['Houses & home portraits','Places',.6,{US:1.5,GB:1.4,AU:1.3},0],['Landscapes & mountains','Places',.8,{AU:1.3,DE:1.3,CN:1.2,JP:1.1},0],
+['Florals & botanicals','Nature',1.0,{GB:1.3,FR:1.2,JP:1.2,KR:1.2},0],['Space & galaxies','Nature',.7,{US:1.2,CN:1.2,IN:1.1},0],
+['Dragons & mythical creatures','Fantasy',.8,{CN:1.6,GB:1.2,US:1.1,DE:1.1},0],['Mythology & folklore','Fantasy',.6,{IN:2.2,CN:1.6,JP:1.3,MX:1.3,SA:1.2},0],['Horror & spooky','Fantasy',.4,{US:1.4,MX:1.4},0],
+['Food & drinks','Objects',.6,{JP:1.4,KR:1.3,FR:1.3,MX:1.2},0],['Cars & motorcycles','Objects',.6,{DE:1.6,SA:1.8,JP:1.3,US:1.1},0],['Tattoo designs','Objects',.7,{US:1.3,BR:1.4,MX:1.3,GB:1.2},0],
+['Cute / kawaii doodles','Style',.8,{JP:1.8,KR:1.6,CN:1.4,ID:1.3},0],['Mandalas & patterns','Style',.5,{IN:2,MX:1.2},0],['Calligraphy & lettering','Style',.35,{SA:3,CN:2,JP:1.6},0]];
+// concrete examples people ask for, by subject; country keys override the default
+const EX={
+'Custom portraits':{d:['watercolour portraits','line-art portraits','caricatures','faceless portraits']},
+'Couples & family portraits':{d:['wedding portraits','anniversary portraits','family as cartoons','pregnancy announcements']},
+'Anime-style characters':{d:['Jujutsu Kaisen','Frieren','One Piece','Oshi no Ko','Re:Zero','Solo Leveling']},
+'Fan characters (games, comics, anime)':{d:['Mario','Pikachu','Jinx (League of Legends)','Kratos','Gojo (Jujutsu Kaisen)','Spider-Man']},
+'K-pop & music idols':{d:['BTS','BLACKPINK','Stray Kids','SEVENTEEN'],US:['Taylor Swift','Bad Bunny','Sabrina Carpenter'],MX:['Bad Bunny','Peso Pluma','BTS'],BR:['Anitta','BTS'],GB:['Taylor Swift','Oasis','Harry Styles']},
+'Sports stars & clubs':{d:['Lionel Messi','Cristiano Ronaldo','Real Madrid'],GB:['Premier League clubs','England kits'],BR:['Seleção','Flamengo','Vinícius Jr.'],IN:['Virat Kohli','IPL teams'],US:['NBA stars','NFL teams'],AU:['AFL clubs','cricket greats'],DE:['Bundesliga clubs'],SA:['Al-Nassr','Cristiano Ronaldo']},
+'Pet portraits':{d:['French bulldogs','golden retrievers','dachshunds','Labradors','memorial pet portraits']},
+'Cats':{d:['orange tabbies','black cats','ragdolls','cats in costumes']},
+'Wildlife':{d:['foxes','owls','wolves','tigers'],AU:['koalas','kookaburras','kangaroos'],IN:['Bengal tigers','peacocks','elephants']},
+'Birds':{d:['hummingbirds','robins','parrots','kingfishers']},
+'Horses':{d:['Arabian horses','galloping horses','dressage horses']},
+'Ocean life':{d:['whales','octopuses','sea turtles','jellyfish']},
+'Cityscapes & landmarks':{d:['skylines at night','street corners','iconic landmarks'],FR:['Eiffel Tower','Paris cafés','Montmartre'],GB:['London buses','Big Ben','terraced streets'],CN:['Beijing hutongs','the Great Wall'],SA:['Riyadh skyline','desert forts'],JP:['Osaka streets','Dotonbori neon']},
+'Houses & home portraits':{d:['first-home portraits','closing gifts for realtors','childhood homes']},
+'Landscapes & mountains':{d:['national parks','mountain lakes','sunsets'],JP:['Mount Fuji'],DE:['the Alps','Black Forest'],AU:['the Outback','Great Barrier Reef']},
+'Florals & botanicals':{d:['peonies','birth-month flowers','wildflower bouquets','cherry blossoms']},
+'Space & galaxies':{d:['nebulae','moon phases','astronauts','planets']},
+'Dragons & mythical creatures':{d:['western dragons','phoenixes','griffins'],CN:['Chinese dragons','qilin','phoenixes']},
+'Mythology & folklore':{d:['Greek gods','Norse myths','fairy-tale scenes'],IN:['Hindu deities','Ramayana scenes'],JP:['yokai','kitsune'],MX:['Aztec motifs','alebrijes'],CN:['Monkey King','zodiac animals']},
+'Horror & spooky':{d:['Halloween monsters','cryptids','haunted houses'],MX:['Día de Muertos skulls','La Catrina']},
+'Food & drinks':{d:['ramen','boba tea','coffee art','pastries'],FR:['croissants','macarons'],MX:['tacos','pan dulce']},
+'Cars & motorcycles':{d:['JDM cars','Porsche 911s','F1 cars','classic muscle cars'],SA:['supercars','desert off-roaders']},
+'Tattoo designs':{d:['fine-line florals','Japanese irezumi','blackwork','minimalist symbols']},
+'Cute / kawaii doodles':{d:['chibi characters','food with faces','cute animal doodles','sticker sheets']},
+'Mandalas & patterns':{d:['mehndi patterns','dot mandalas','rangoli designs']},
+'Calligraphy & lettering':{d:['modern brush lettering','wedding signage'],SA:['Arabic calligraphy','Quranic verses'],CN:['Chinese brush calligraphy'],JP:['shodō kanji']}};
+const exOf=(name,cc)=>{const e=EX[name];return e?(e[cc]||e.d):[]};
+const FANCOL=['#ff6bd5','#2ef2ff','#b78cff','#ffd36b','#8cff6a','#ff8a5c'];
+function fandoms(m,date,art){
+  const base=hrng(m.nodeId+'fan'),day=hrng(m.nodeId+'fan'+date),prev=hrng(m.nodeId+'fan'+addDays(date,-7)),pool=(art?art.mentions:1000)*.3;
+  const w=FANS.map(([n,,g,reg])=>g*(reg[m.country]||1)*(.75+base()*.5)),ws=w.reduce((a,b)=>a+b);
+  return FANS.map(([name,group,,,ip],i)=>{const r=Math.round(pool*w[i]/ws*(.8+day()*.4)),p=Math.round(pool*w[i]/ws*(.8+prev()*.4));return {name,group,ip:!!ip,ex:exOf(name,m.country),req:r,wow:p?(r-p)/p:0,sent:Math.max(-.3,Math.min(.9,.2+base()*.4+(day()-.5)*.3))}}).sort((a,b)=>b.req-a.req);
+}
+function social(m,date,kind='social'){
+  const art=kind==='art',K=art?'art':'',C=art?ARTCATS:CATS,TP=art?ARTTOPICS:TOPICS;
+  const base=hrng(m.nodeId+K),day=hrng(m.nodeId+K+date),prev=hrng(m.nodeId+K+addDays(date,-7)),spend=(+m.b2cSpendUsdWk||0)*(art?.02+base()*.03:1),mf=art?14:1;
+  const w=C.map(()=>.5+base()*1.5),ws=w.reduce((a,b)=>a+b);
+  const cats=C.map(([name,col],i)=>{const share=w[i]/ws,mn=Math.round(spend/1e6*share*(800+day()*900)*mf),pm=Math.round(spend/1e6*share*(800+prev()*900)*mf),tp=TP[name];
+    return {name,col,share,spend:spend*share,mentions:mn,wow:pm?(mn-pm)/pm:0,sent:Math.max(-.6,Math.min(.8,base()*.6-.12+(day()-.5)*.5)),topic:tp[Math.floor(day()*tp.length)]}});
+  const mentions=cats.reduce((a,c)=>a+c.mentions,0),sent=cats.reduce((a,c)=>a+c.sent*c.mentions,0)/Math.max(1,mentions),pmTot=cats.reduce((a,c)=>a+c.mentions/(1+c.wow),0);
+  return {m,kind,spend,cats,mentions,sent,wow:pmTot?(mentions-pmTot)/pmTot:0,rising:[...cats].sort((a,b)=>b.wow-a.wow)[0],loud:[...cats].sort((a,b)=>b.mentions-a.mentions)};
+}
+const sentCol=v=>v>.2?'#8cff6a':v<-.05?'#ff5f7a':'#ffc04d', sgn=v=>(v>=0?'+':'')+v.toFixed(2), arrow=v=>`${v>=0?'▲':'▼'} ${pct(Math.abs(v))}`;
+function socialNote(x){
+  if(x.kind==='art'){const t=x.rising,big=[...x.cats].sort((a,b)=>b.spend-a.spend)[0],r=S.an.risk.get(x.m.nodeId);
+    if(t.wow>.1&&r&&r.atRisk>0&&['Prints & posters','Art supplies','Collectibles'].includes(t.name))return `${t.name} buzz is up ${pct(t.wow)} (#${t.topic}) but inbound supply is ${r.worst.status.toLowerCase()}. Secure framed-print and supplies stock before the gifting peak.`;
+    if(t.wow>.1)return `${t.name} interest rising fastest (#${t.topic}, ${arrow(t.wow)}). Feature it in gift guides and in-store displays.`;
+    if(x.sent<0)return `Art conversation is net negative (${sgn(x.sent)}), often price or authenticity concerns. Lead with artist stories and clear provenance.`;
+    return `${big.name} takes the largest art spend (${fm(big.spend)}/wk); conversation is steady.`}
+  const r=S.an.risk.get(x.m.nodeId), top=x.rising, price=x.cats.find(c=>c.name==='Grocery');
+  if(r&&r.atRisk>0&&top.wow>.08)return `Chatter about ${top.topic} (${top.name}) is up ${pct(top.wow)} while supply into this market is ${r.worst.status.toLowerCase()}. Protect ${top.name.toLowerCase()} inventory and hold promotions until stock lands.`;
+  if(price&&price.topic==='food prices'&&price.sent<0)return `Negative talk about food prices (${sgn(price.sent)} sentiment). Lean on private-label and value packs; expect basket sizes to shrink.`;
+  if(top.wow>.1)return `${top.name} interest rising fastest (${top.topic}, ${arrow(top.wow)}). Pull forward replenishment and shift media toward it.`;
+  if(x.sent<0)return `Sentiment is net negative (${sgn(x.sent)}). Check service and delivery complaints before adding promotional spend.`;
+  return `Steady conversation; ${x.loud[0].name.toLowerCase()} dominates (${pct(x.loud[0].mentions/x.mentions)} of mentions).`;
+}
+
+/* ---------- B2C opportunity finder ---------- */
+// cost = rough start-up capital range in USD; solo = one person can run it; max = weekly sales ceiling for a solo operator
+const OPT={
+  gap:{t:(c,m)=>`Fill the ${c.name.toLowerCase()} stock gap in ${m}`,eff:'Medium',time:'2–3 weeks',cap:.012,col:'#ff5f7a',cost:[5000,20000],
+    steps:(c,x)=>[`Source ${c.topic} from a regional wholesaler that does not rely on the delayed lane`,`List on the top two marketplaces in ${x.m.country} with 3–5 day delivery promises`,`Run search ads on "${c.topic}" while big-box shelves are thin`]},
+  drop:{t:(c,m)=>`Online storefront for ${c.topic} in ${m}`,eff:'Low',time:'1 week',cap:.006,col:'#2ef2ff',cost:[300,1000],solo:true,max:2500,
+    steps:(c,x)=>[`Pick 10–20 ${c.topic} SKUs from a print-on-demand or drop-ship supplier`,`Launch a one-page store with local currency and shipping`,`Seed it with creators already posting about #${c.topic}`]},
+  bundle:{t:(c,m)=>`${c.topic[0].toUpperCase()+c.topic.slice(1)} gift bundles for ${m}`,eff:'Low',time:'1 week',cap:.008,col:'#ffd36b',cost:[1000,3000],
+    steps:(c,x)=>[`Bundle a hero ${c.topic} item with 2–3 low-cost add-ons${c.name==='Grocery'?' (shelf-stable ingredients, tools, recipe card)':''}`,`Price just under the market's typical gift budget`,`Sell via social shops plus one local pop-up`]},
+  value:{t:(c,m)=>`Value packs for price-sensitive shoppers in ${m}`,eff:'Medium',time:'2–4 weeks',cap:.004,col:'#8cff6a',cost:[20000,60000],
+    steps:(c,x)=>[`Partner with a co-packer on 3 private-label staples`,`Message on savings per basket, matching the ${c.topic} conversation`,`Offer subscription delivery to lock in repeat orders`]},
+  live:{t:(c,m)=>`Creator-led live shopping for ${c.topic} in ${m}`,eff:'Low',time:'Days',cap:.005,col:'#ff6bd5',cost:[500,2000],
+    steps:(c,x)=>[`Book 3 micro-creators already talking about #${c.topic}`,`Run a weekly 45-minute live shopping slot with limited stock`,`Track conversion per creator and double down on the best`]},
+  artdrop:{t:(c,m)=>`Limited-edition original art releases in ${m}`,eff:'Low',time:'1–2 weeks',cap:.02,col:'#ffd36b',cost:[500,2000],
+    steps:(c,x)=>[`Sign 3–5 emerging local artists on a revenue share`,`Release numbered editions of 50 with framing upsell`,`Announce drops on the platforms where #${c.topic} is trending`]},
+  artkit:{t:(c,m)=>`Starter kits for ${c.topic} in ${m}`,eff:'Low',time:'1 week',cap:.02,col:'#2ef2ff',cost:[300,1000],solo:true,max:1500,
+    steps:(c,x)=>[`Assemble a beginner kit with a printed or video guide`,`Partner with a tutor or creator for a free online class`,`Sell kits online and through gift and stationery shops`]},
+  artevent:{t:(c,m)=>`Pop-up art market in ${m} tied to ${c.topic}`,eff:'Medium',time:'2–3 weeks',cap:.015,col:'#8cff6a',cost:[2000,5000],
+    steps:(c,x)=>[`Rent a short-term retail unit or a stall at a seasonal market`,`Curate 15–20 artists with prints, originals and merchandise`,`Charge stall fees plus commission to cover rent`]},
+  // ---- low-capital, solo ideas
+  resell:{t:(c,m)=>`Resell secondhand ${c.name==='Apparel'?'fashion':c.topic} in ${m}`,eff:'Low',time:'Days',cap:.002,col:'#b78cff',cost:[100,500],solo:true,max:1200,
+    steps:(c,x)=>[`Buy underpriced ${c.name==='Apparel'?'clothing':c.topic} at thrift stores, estate sales and local listings`,`Photograph on a plain background and list on two resale apps`,`Reinvest profits; track sell-through per item type`]},
+  pod:{t:(c,m)=>`Print-on-demand ${c.topic} shop for ${m}`,eff:'Low',time:'Days',cap:.004,col:'#ffd36b',cost:[0,200],solo:true,max:1000,
+    steps:(c,x)=>[`Create or license 15–20 designs riffing on #${c.topic}`,`Connect a print-on-demand service so nothing is bought until it sells`,`Post process videos daily where #${c.topic} is trending`]},
+  teach:{t:(c,m)=>`Teach beginner drawing and ${c.topic} classes in ${m}`,eff:'Low',time:'Days',cap:.006,col:'#2ef2ff',cost:[50,300],solo:true,max:1500,
+    steps:(c,x)=>[`Run a free 30-minute online taster to collect sign-ups`,`Sell a 4-session beginner course; offer an in-person option at a café or library room`,`Add a supplies list with affiliate links for extra income`]},
+  affiliate:{t:(c,m)=>`Short-video affiliate channel for ${c.topic} in ${m}`,eff:'Low',time:'Days',cap:.0015,col:'#ff6bd5',cost:[0,100],solo:true,max:800,
+    steps:(c,x)=>[`Join the affiliate programmes of 2–3 retailers selling ${c.topic}`,`Post honest comparison and unboxing videos 4–5 times a week`,`Double down on the format that drives the most link clicks`]},
+  homebake:{t:(c,m)=>`Home-baked holiday treats in ${m}`,eff:'Low',time:'Days',cap:.0015,col:'#8cff6a',cost:[100,400],solo:true,max:900,
+    steps:(c,x)=>[`Check local cottage-food or home-kitchen rules and register if required`,`Offer 3 gift boxes with pre-orders through a simple order form`,`Sell to neighbours, workplaces and local social groups; deliver in batches`]},
+  fancom:{t:(c,m)=>`Drawn-to-order ${c.topic.replace(/^Custom /,'').toLowerCase()} in ${m}`,eff:'Low',time:'Days',cap:.01,col:'#ff6bd5',cost:[0,200],solo:true,max:1200,
+    steps:(c,x)=>[`Post 6–8 samples (${(c.ex||[]).slice(0,3).join(', ')||c.topic.toLowerCase()}) with clear price tiers: sketch, colour, framed`,`Take commissions through a simple form with a 50% deposit`,`Share time-lapses where ${c.topic.toLowerCase()} fans gather online`]},
+  fanip:{t:(c,m)=>`Original ${c.topic.toLowerCase()}-inspired art for ${m} fans`,eff:'Low',time:'Days',cap:.006,col:'#b78cff',cost:[0,300],solo:true,max:900,
+    steps:(c,x)=>[`Fans are asking for ${(c.ex||[]).slice(0,3).join(', ')}: make original characters or scenes in that spirit, not copies of owned characters, logos or real people without a licence`,`Sell prints, stickers and pins through print-on-demand`,`Show up at fan conventions and online fan communities with a small booth or shop link`]},
+  repair:{t:(c,m)=>`Refurbish and resell ${c.topic} in ${m}`,eff:'Low',time:'1 week',cap:.002,col:'#2ef2ff',cost:[300,1500],solo:true,max:1500,
+    steps:(c,x)=>[`Buy used or open-box ${c.topic} in bulk lots`,`Clean, test, replace batteries or screens, and grade condition honestly`,`Sell with a 30-day warranty, which beats most private sellers`]},
+};
+function opportunities(){
+  const out=[];const add=(k,c,x,ok,art)=>out.push({k,c,x,ok,art,mk:x.m.name.replace(' consumers','')});
+  for(const [id,x] of S.soc){const r=S.an.risk.get(id),ok=!r||!r.atRisk;
+    for(const c of x.cats){
+      if(!ok&&c.wow>.08&&['Electronics','Toys & gaming','Home','Beauty'].includes(c.name))add('gap',c,x,ok,false);
+      if(c.name==='Grocery'&&(c.topic==='food prices'||c.topic==='private label')&&c.sent<.05)add('value',c,x,ok,false);
+      if(c.wow>.15&&+x.m.ecomShare>=35&&c.name!=='Grocery')add('drop',c,x,ok,false);
+      if(c.wow>.1&&(['Toys & gaming','Beauty','Home','Electronics'].includes(c.name)||['holiday baking','meal kits'].includes(c.topic)))add('bundle',c,x,ok,false);
+      if(c.sent>.25&&c.wow>.05)add('live',c,x,ok,false);
+      // solo / low capital
+      if((c.name==='Apparel'&&c.wow>0)||(c.name==='Toys & gaming'&&c.wow>.05))add('resell',c,x,ok,false);
+      if(c.wow>.15&&c.sent>0&&c.name!=='Grocery')add('affiliate',c,x,ok,false);
+      if(c.topic==='holiday baking'&&c.wow>0)add('homebake',c,x,ok,false);
+      if(c.name==='Electronics'&&(c.wow>.05||!ok))add('repair',c,x,ok,false);
+    }}
+  for(const [id,x] of S.art){const r=S.an.risk.get(id),ok=!r||!r.atRisk;
+    for(const c of x.cats){
+      if(c.name==='Original artworks'&&c.wow>.05)add('artdrop',c,x,ok,true);
+      if(['Prints & posters','Digital art'].includes(c.name)&&c.wow>0)add('pod',c,x,ok,true);
+      if(c.name==='Art supplies'&&c.wow>0)add('artkit',c,x,ok,true);
+      if(c.name==='Art supplies')add('teach',c,x,ok,true);
+      if(c.name==='Exhibitions & fairs'&&c.sent>.1)add('artevent',c,x,ok,true);
+    }
+    for(const f of S.fan.get(id).slice(0,3)){if(f.wow<-.05)continue;const c={name:f.group+' drawings',topic:f.name,ex:f.ex,spend:x.spend*f.req/Math.max(1,S.fan.get(id).reduce((a,g)=>a+g.req,0)),wow:f.wow,sent:f.sent};add(f.ip?'fanip':'fancom',c,x,ok,true);
+    }}
+  const mx={true:Math.max(1,...out.filter(o=>o.art).map(o=>o.c.spend)),false:Math.max(1,...out.filter(o=>!o.art).map(o=>o.c.spend))};
+  for(const o of out){const T=OPT[o.k];o.est=o.c.spend*T.cap*(1+Math.max(0,o.c.wow));if(T.max)o.est=Math.min(o.est,T.max);
+    o.score=.3*Math.sqrt(o.c.spend/mx[o.art])+.35*Math.max(-.3,Math.min(.8,o.c.wow))+.15*o.c.sent+(o.ok||o.k==='gap'?.1:-.05)+(T.eff==='Low'?.06:0)+(T.solo?.04:0)}
+  // keep it varied: ≤3 of a type, ≤3 per market, 15 business + 15 solo ideas
+  const pick=[],nk={},nm={},nb={b:0,s:0,a:0},lim={b:12,s:12,a:14};
+  for(const o of out.sort((a,b)=>b.score-a.score)){const T=OPT[o.k],g=o.art?'a':T.solo?'s':'b',mk=o.x.m.nodeId+g;
+    if((nk[o.k]||0)>=(o.k==='fancom'?6:3)||(nm[mk]||0)>=2||nb[g]>=lim[g])continue;nk[o.k]=(nk[o.k]||0)+1;nm[mk]=(nm[mk]||0)+1;nb[g]++;pick.push(o)}
+  return pick;
+}
+const money=v=>v>=1000?'$'+(v/1000).toFixed(v%1000?1:0).replace('.0','')+'K':'$'+v, costTxt=T=>`${money(T.cost[0])}–${money(T.cost[1])}`;
+let oFilter='all';
+function renderOpps(){
+  const all=opportunities(), L=all.filter(o=>oFilter==='all'||(oFilter==='quick'&&(OPT[o.k].time==='Days'||OPT[o.k].time==='1 week'))||(oFilter==='low'&&OPT[o.k].cost[1]<=2000)||(oFilter==='art'&&o.art)||(oFilter==='goods'&&!o.art));
+  $('#oCount').textContent=all.length;
+  $('#oSum').innerHTML=`<span class="stat"><b>${all.length}</b>IDEAS</span><span class="stat"><b>${all.filter(o=>OPT[o.k].cost[1]<=2000).length}</b>UNDER $2K TO START</span><span class="stat"><b>${all.filter(o=>OPT[o.k].solo).length}</b>SOLO-FRIENDLY</span><span class="stat p"><b>${fm(all.reduce((a,o)=>a+o.est,0))}</b>EST. CAPTURABLE / WK</span><span class="stat"><b>${esc(sel)}</b>AS OF</span>`;
+  $('#oGrid').innerHTML=L.length?L.map((o,i)=>{const T=OPT[o.k],c=o.c,x=o.x,r=S.an.risk.get(x.m.nodeId);
+    return `<article class="op" style="--oc:${T.col}"><div class="oh"><span class="ork">${i+1}</span><div><h3>${esc(T.t(c,o.mk))}</h3><div class="wh">${esc(o.mk)} · ${esc(x.m.city||CITY[x.m.nodeId]||'')} · ${esc(c.name)}</div></div></div>
+    <div class="tags"><span class="${T.eff==='Low'?'q':''}">${T.eff} effort</span><span class="${T.time==='Days'||T.time==='1 week'?'q':''}">Launch in ${T.time}</span><span class="${T.cost[1]<=2000?'q':''}">Start-up ${costTxt(T)}</span>${T.solo?'<span class="q">Solo-friendly</span>':''}<span>#${esc(c.topic)}</span>${c.ex?c.ex.slice(0,2).map(e=>`<span>${esc(e)}</span>`).join(''):''}</div>
+    <div class="ost"><div><b>${fm(c.spend)}</b>category spend / wk</div><div><b class="${c.wow>=0?'up':'dn'}">${arrow(c.wow)}</b>mentions WoW</div><div><b style="color:${sentCol(c.sent)}">${sgn(c.sent)}</b>sentiment</div>
+      <div><b>${esc(x.m.ecomShare)}%</b>online</div><div><b style="color:${o.ok?'var(--grn)':'var(--red)'}">${o.ok?'Flowing':esc(r.worst.status)}</b>supply</div><div><b>${fm(x.m.b2cSpendUsdWk)}</b>market B2C / wk</div></div>
+    <ol>${T.steps(c,x).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <div class="est"><span>${T.solo?'Est. weekly sales, one person':'Est. capturable'}</span><b>${T.solo?'up to ':''}${fm(o.est)}/wk</b></div>
+    <button class="btn alt" data-go="${esc(x.m.nodeId)}">Show on globe</button></article>`}).join(''):'<div class="empty">No opportunities match this filter on this date.</div>';
+}
+
+/* ---------- UI state ---------- */
+let layer='cash', sel=TODAY, mode='all', onlyChanged=false, onlyRisk=false, auto=true, query='', S=null, focusLane=null;
+const COL={ACTIVE:'#2ef2ff',DELAYED:'#ffc04d',DISRUPTED:'#ff5f7a',NEW:'#8cff6a'};
+
+function refresh(){
+  S=stateAt(sel); S.an=analyse(S,stateAt(addDays(sel,-7))); const A=S.an;
+  const mks=S.nodes.filter(n=>n.type==='Market');S.soc=new Map(mks.map(m=>[m.nodeId,social(m,sel)]));S.art=new Map(mks.map(m=>[m.nodeId,social(m,sel,'art')]));S.fan=new Map(mks.map(m=>[m.nodeId,fandoms(m,sel,S.art.get(m.nodeId))]));
+  A.maxMent=Math.max(1,...[...S.soc.values()].map(x=>x.mentions));A.maxArt=Math.max(1,...[...S.art.values()].map(x=>x.mentions)); $('#dIn').value=sel; $('#hudDate').textContent=sel;
+  const today=DATA.changes.filter(c=>c.changeDate===sel);
+  S.changedIds=new Set(today.map(c=>c.entityId));
+  const lanes=S.lanes, dis=lanes.filter(l=>l.status==='DISRUPTED').length, del=lanes.filter(l=>l.status==='DELAYED').length;
+  $('#stats').innerHTML=`<div class="stat"><b>${fm(A.supplyCash)}</b>GOODS IN MOTION / WK</div><div class="stat p"><b>${fm(A.b2c)}</b>B2C SPEND / WK</div><div class="stat r"><b>${fm(A.atRisk)}</b>SALES AT RISK / WK</div><div class="stat"><b>${today.length}</b>CHANGES ON DAY</div><div class="stat w"><b>${del}</b>DELAYED</div><div class="stat r"><b>${dis}</b>DISRUPTED</div>`;
+  // feed
+  const nm=S.nm, lname=id=>{const l=DATA.lanes.find(x=>x.laneId===id);return l?`${nm.get(l.fromNodeId)?.name||l.fromNodeId} → ${nm.get(l.toNodeId)?.name||l.toNodeId}`:id};
+  const q=query.toLowerCase();
+  const rows=today.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)||lname(c.entityId).toLowerCase().includes(q));
+  $('#feed').innerHTML=rows.length?rows.map(c=>`<div class="ev" data-id="${esc(c.entityId)}" tabindex="0"><span class="badge ${esc(c.changeType)}">${esc(c.changeType)}</span><div class="t">${esc(c.entityType==='Lane'?lname(c.entityId):(nm.get(c.entityId)?.name||c.entityId))}</div><div class="d">${c.changeType==='MODIFIED'?`${esc(c.field)}: <s>${esc(fv(c.field,c.oldValue))}</s> → <b>${esc(fv(c.field,c.newValue))}</b>`:esc(c.newValue||c.oldValue)} · ${esc(c.source)}</div></div>`).join(''):`<div class="empty">No changes recorded on ${esc(sel)}.</div>`;
+  // spark
+  const days=[];for(let k=29;k>=0;k--)days.push(addDays(MAX,-k));
+  const cnt=days.map(d=>DATA.changes.filter(c=>c.changeDate===d).length), mx=Math.max(1,...cnt);
+  $('#spark').innerHTML=days.map((d,i)=>`<div data-d="${d}" class="${d===sel?'on':''}" style="height:${Math.max(4,cnt[i]/mx*100)}%" title="${d}: ${cnt[i]}"></div>`).join('');
+  $('#spA').textContent=days[0];$('#spB').textContent=days[29];
+  // ledger
+  const lt=$('#lType').value;
+  $('#lBody').innerHTML=[...DATA.changes].reverse().filter(c=>!lt||c.changeType===lt).slice(0,600).map(c=>`<tr><td class="n">${esc(c.changeDate)}</td><td><span class="badge ${esc(c.changeType)}">${esc(c.changeType)}</span></td><td>${esc(c.entityType)} ${esc(c.entityId)}</td><td>${esc(c.field)}</td><td>${esc(c.oldValue)}</td><td>${esc(c.newValue)}</td><td>${esc(c.source)}</td></tr>`).join('');
+  $('#nBody').innerHTML=S.nodes.map(n=>`<tr><td>${esc(n.name)}</td><td>${esc(n.type)}</td><td>${esc(n.country)}</td><td class="n">${esc(n.riskScore)}</td><td class="n">${n.type==='Market'?fm(n.b2cSpendUsdWk):''}</td></tr>`).join('');
+  const rs=[...A.risk.values()].sort((a,b)=>b.spend-a.spend);
+  $('#pRetail').innerHTML=`<div class="rsum"><div><b>${fm(A.b2c)}</b>B2C spend / wk</div><div class="r"><b>${fm(A.atRisk)}</b>sales at risk / wk</div><div><b>${rs.length?pct(rs.slice(0,3).reduce((a,r)=>a+r.spend,0)/A.b2c):'-'}</b>top 3 share</div></div>`+
+    (rs.length?rs.map((r,i)=>`<div class="mk" data-id="${esc(r.m.nodeId)}" tabindex="0"><div class="mt"><span>${i+1}. ${esc(r.m.name)}</span><b>${fm(r.spend)}</b></div><div class="bar"><i style="width:${r.spend/A.maxSpend*100}%"></i>${r.atRisk?`<i class="rk" style="width:${r.atRisk/A.maxSpend*100}%"></i>`:''}</div><div class="mm">${esc(r.m.ecomShare)}% online · ${Math.abs(r.wow)<.0005?'flat WoW':`${r.wow>0?'▲':'▼'} ${pct(Math.abs(r.wow))} WoW`}${r.atRisk?` · <span class="red">${fm(r.atRisk)} at risk</span>`:''}</div><p>${esc(implication(r))}</p></div>`).join(''):'<div class="empty">No retail markets loaded. Add sites with type Market and b2cSpendUsdWk.</div>')+
+    `<p class="foot">Sample figures. At-risk rule: 35% of a market's weekly spend if any upstream lane is disrupted, 12% if delayed.</p>`;
+  $('#laBody').innerHTML=lanes.map(l=>`<tr><td>${esc(nm.get(l.fromNodeId)?.name||l.fromNodeId)} → ${esc(nm.get(l.toNodeId)?.name||l.toNodeId)}</td><td>${esc(l.mode)}</td><td><span class="st ${esc(l.status)}">${esc(l.status)}</span></td><td class="n">${esc(l.leadTimeDays)}</td><td class="n">${esc(l.volumeTeuWk)}</td><td class="n">${fm(A.cash.get(l.laneId))}</td></tr>`).join('');
+  const c0=today[0]; $('#curl').textContent=c0?`curl -X POST \\\n  -H "Authorization: Bearer $FOUNDRY_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  "https://$HOSTNAME/api/v2/ontologies/${$('#fOnt').value||'supply-chain'}/actions/log-supply-change/apply" \\\n  -d '${JSON.stringify({parameters:{changeId:c0.changeId,changeDate:c0.changeDate,entityType:c0.entityType,entityId:c0.entityId,changeType:c0.changeType,field:c0.field,oldValue:String(c0.oldValue),newValue:String(c0.newValue),source:c0.source}})}'`:'No changes on the selected day.';
+  $('#hudLanes').textContent=lanes.length;$('#hudNodes').textContent=S.nodes.length;
+  // social + art panels
+  const panel=(map,C,el,title,unit)=>{
+  const so=[...map.values()].sort((a,b)=>b.mentions-a.mentions), tot=so.reduce((a,x)=>a+x.mentions,0), ns=tot?so.reduce((a,x)=>a+x.sent*x.mentions,0)/tot:0;
+  const gc=C.map(([name,col])=>{let sp=0,mn=0,pm=0;for(const x of so){const c=x.cats.find(c=>c.name===name);sp+=c.spend;mn+=c.mentions;pm+=c.mentions/(1+c.wow)}return {name,col,sp,mn,wow:pm?(mn-pm)/pm:0}}).sort((a,b)=>b.sp-a.sp), gmax=Math.max(1,...gc.map(c=>c.sp)), gr=[...gc].sort((a,b)=>b.wow-a.wow)[0];
+  el.innerHTML=so.length?`<div class="rsum"><div><b>${Math.round(tot/1000)}K</b>mentions / wk</div><div><b style="color:${sentCol(ns)}">${sgn(ns)}</b>net sentiment</div><div><b>${esc(gr.name)}</b>${gr.wow>=0?'fastest rising':'holding up best'}</div></div>${unit?`<div class="sh" style="padding-top:0">${unit}: <b style="color:#ffd36b">${fm(so.reduce((a,x)=>a+x.spend,0))}</b> / wk</div>`:''}
+    <div class="sh">${title}</div>
+    ${gc.map(c=>`<div class="cat"><span>${esc(c.name)}</span><div class="bar"><i style="width:${c.sp/gmax*100}%;background:${c.col}"></i></div><b>${fm(c.sp)}</b><em class="${c.wow>=0?'up':'dn'}">${arrow(c.wow)}</em></div>`).join('')}
+    ${C===ARTCATS?(()=>{const g=new Map();for(const L of S.fan.values())for(const f of L){const o=g.get(f.name)||{name:f.name,group:f.group,ip:f.ip,req:0,pr:0};o.req+=f.req;o.pr+=f.req/(1+f.wow);g.set(f.name,o)}
+      const G=[...g.values()].sort((a,b)=>b.req-a.req),gm=G[0]?.req||1;
+      return `<div class="sh">What people want drawn · top drawing subjects worldwide, art requests / wk</div>`+G.slice(0,12).map((f,i)=>{const w=f.pr?(f.req-f.pr)/f.pr:0,top=[...S.fan.entries()].filter(([,L])=>L[0].name===f.name).map(([id])=>esc(S.nm.get(id).name.replace(' consumers',''))).slice(0,3);
+        return `<div class="fan"><span class="fr">${i+1}</span><div><div class="fn">${esc(f.name)} <span class="fg">${esc(f.group)}</span>${f.ip?' <em class="ip" title="Characters, teams and stars are owned or trademarked: sell only original or licensed work">IP</em>':''}</div><div class="bar"><i style="width:${f.req/gm*100}%;background:${FANCOL[i%FANCOL.length]}"></i></div><div class="fx">${exOf(f.name).slice(0,4).map(esc).join(' · ')}</div>${top.length?`<div class="fm">#1 in ${top.join(', ')}</div>`:''}</div><b>${(f.req/1000).toFixed(1)}K</b><em class="${w>=0?'up':'dn'}">${arrow(w)}</em></div>`}).join('')})():''}
+    <div class="sh">Markets by conversation volume</div>`+
+    so.map(x=>`<div class="mk" data-id="${esc(x.m.nodeId)}" tabindex="0"><div class="mt"><span>${esc(x.m.name)}</span><b>${Math.round(x.mentions/100)/10}K</b></div>
+      <div class="stk">${x.cats.map(c=>`<i style="flex:${c.share};background:${c.col}" title="${esc(c.name)} ${fm(c.spend)}"></i>`).join('')}</div>
+      <div class="mm">sentiment <span style="color:${sentCol(x.sent)}">${sgn(x.sent)}</span> · mentions ${arrow(x.wow)} WoW · top spend ${esc(x.loud[0].name)} ${fm([...x.cats].sort((a,b)=>b.spend-a.spend)[0].spend)}</div>
+      ${C===ARTCATS?`<div class="mm" style="margin-top:4px">Most-requested drawing subjects:${S.fan.get(x.m.nodeId).slice(0,3).map((f,i)=>`<div class="fx" style="margin-top:2px"><b style="color:${FANCOL[i]}">${i+1}. ${esc(f.name)}</b> — ${f.ex.slice(0,3).map(esc).join(', ')}</div>`).join('')}</div>`:''}
+      <div class="chips">${x.loud.slice(0,3).map(c=>`<span style="border-color:${c.col}66;color:${c.col}">#${esc(c.topic)} <em class="${c.wow>=0?'up':'dn'}">${arrow(c.wow)}</em></span>`).join('')}</div>
+      <p>${esc(socialNote(x))}</p></div>`).join('')+
+    `<p class="foot">Sample ${C===ARTCATS?'art':'social and category'} data, generated for this demo.${C===ARTCATS?' Named examples are real, widely popular subjects; their rankings and request counts are not measured.':''} Connect a social-listening feed and POS or card-panel data to replace it (see the integration guide).</p>`
+    :'<div class="empty">No retail markets loaded.</div>';};
+  panel(S.soc,CATS,$('#pSocial'),'What consumers are buying · B2C spend by category / wk','');
+  panel(S.art,ARTCATS,$('#pArt'),'What art buyers spend on · by category / wk','Total art & collectibles spend');
+  renderOpps();
+  legend();
+  buildArcs();
+}
+
+/* ---------- globe ---------- */
+const cv=$('#cv'), ctx=cv.getContext('2d'), fig=$('#fig');
+let W=0,H=0,DPR=1, rotLon=-100, tilt=22, zoom=1, dots=[], arcs=[], t0=performance.now();
+const MAPFILL=['#0f5a73d9','#12677fd9','#0d4f68d9','#147086d9','#105e78d9','#0b4a63d9'], rad=Math.PI/180, STARS=Array.from({length:140},()=>[Math.random(),Math.random(),0.15+Math.random()*0.5,Math.random()*6]);
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=fig.clientWidth;H=fig.clientHeight;cv.width=W*DPR;cv.height=H*DPR}
+const ro=new ResizeObserver(resize);ro.observe(fig);resize();
+function proj(lon,lat,alt=1){
+  const l=(lon+rotLon)*rad, p=lat*rad, f=tilt*rad, cp=Math.cos(p);
+  const x=cp*Math.sin(l), y=Math.cos(f)*Math.sin(p)-Math.sin(f)*cp*Math.cos(l), z=Math.sin(f)*Math.sin(p)+Math.cos(f)*cp*Math.cos(l);
+  return [x*alt,y*alt,z*alt];
+}
+function buildArcs(){
+  if(!S)return; const nm=S.nm;
+  arcs=S.lanes.map(l=>{const a=nm.get(l.fromNodeId),b=nm.get(l.toNodeId);if(!a||!b)return null;
+    const ip=d3.geoInterpolate([a.lon,a.lat],[b.lon,b.lat]), dist=d3.geoDistance([a.lon,a.lat],[b.lon,b.lat]);
+    const pts=[];for(let i=0;i<=48;i++){const t=i/48,[lo,la]=ip(t);pts.push([lo,la,1+Math.sin(Math.PI*t)*Math.min(.16,.04+dist*.06)])}
+    return {l,pts,ch:S.changedIds.has(l.laneId)};}).filter(Boolean);
+}
+function visibleLane(a){
+  if(mode!=='all'&&a.l.mode!==mode)return false;
+  if(onlyChanged&&!a.ch)return false;
+  if(onlyRisk&&a.l.status==='ACTIVE')return false;
+  if(query){const q=query.toLowerCase(),nm=S.nm;if(![a.l.laneId,a.l.mode,nm.get(a.l.fromNodeId)?.name,nm.get(a.l.toNodeId)?.name,nm.get(a.l.fromNodeId)?.country,nm.get(a.l.toNodeId)?.country].join(' ').toLowerCase().includes(q))return false}
+  return true;
+}
+let hoverHits=[];
+function frame(now){
+  const dt=Math.min(50,now-t0);t0=now; if(auto&&!drag)rotLon+=dt*0.004;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  if(W<20||H<20){requestAnimationFrame(frame);return}
+  const R=Math.min(W,H)*0.38*zoom, cx=W/2, cy=H/2;
+  // starfield
+  for(const st of STARS){ctx.fillStyle=`rgba(150,230,255,${st[2]*(0.6+0.4*Math.sin(now/900+st[3]))})`;ctx.fillRect(st[0]*W,st[1]*H,1.3,1.3)}
+  // outer halo + holographic sphere
+  let g=ctx.createRadialGradient(cx,cy,R*.95,cx,cy,R*1.35);g.addColorStop(0,'#2ef2ff40');g.addColorStop(.35,'#1a8cff14');g.addColorStop(1,'#2ef2ff00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.35,0,7);ctx.fill();
+  g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.05,cx,cy,R);g.addColorStop(0,'#0d3a55ee');g.addColorStop(.7,'#061a2cee');g.addColorStop(1,'#0b4a68ee');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+  // graticule, equator brighter
+  ctx.lineWidth=.8;
+  const line=(fn,c)=>{ctx.strokeStyle=c;ctx.beginPath();let on=false;for(let i=0;i<=120;i++){const [lo,la]=fn(i/120),[x,y,z]=proj(lo,la);if(z>0){on?ctx.lineTo(cx+x*R,cy-y*R):ctx.moveTo(cx+x*R,cy-y*R);on=true}else on=false}ctx.stroke()};
+  for(let lo=-180;lo<180;lo+=20)line(t=>[lo,-90+180*t],'#2ef2ff1f');
+  for(let la=-75;la<=75;la+=15)if(la)line(t=>[-180+360*t,la],'#2ef2ff1f');
+  ctx.lineWidth=1.4;line(t=>[-180+360*t,0],'#4ff4ff88');
+  // world map: every country filled (shades vary so neighbours read apart), glowing coastlines, clear borders
+  if(gp){dproj.scale(R).translate([cx,cy]).rotate([rotLon,-tilt]);
+    countries.features.forEach((f,i)=>{ctx.beginPath();gp(f);ctx.fillStyle=MAPFILL[i%MAPFILL.length];ctx.fill()});
+    ctx.beginPath();gp(borders);ctx.strokeStyle='#7ff4ff70';ctx.lineWidth=.8;ctx.stroke();
+    ctx.beginPath();gp(land);ctx.strokeStyle='#8ff8ff';ctx.lineWidth=1.3;ctx.shadowColor='#2ef2ff';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;}
+  // dot-matrix land
+  ctx.globalCompositeOperation='lighter';
+  for(const d of dots){const [x,y,z]=proj(d[0],d[1]);if(z>0.02){ctx.fillStyle=`rgba(120,240,255,${0.06+z*0.32})`;const s2=0.8+z*0.9;ctx.fillRect(cx+x*R-s2/2,cy-y*R-s2/2,s2,s2)}}
+  ctx.globalCompositeOperation='source-over';
+  // scan sweep
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+  const sy=cy-R+((now/18)%(2.6*R))-0.3*R;g=ctx.createLinearGradient(0,sy-40,0,sy+4);g.addColorStop(0,'#2ef2ff00');g.addColorStop(1,'#2ef2ff2e');ctx.fillStyle=g;ctx.fillRect(cx-R,sy-40,2*R,44);
+  ctx.fillStyle='#7ff8ff55';ctx.fillRect(cx-R,sy+3,2*R,1);ctx.restore();
+  // rim
+  ctx.strokeStyle='#5ff6ff';ctx.lineWidth=2.2;ctx.shadowColor='#2ef2ff';ctx.shadowBlur=26;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();ctx.shadowBlur=0;
+  // degree ring that turns with the globe, plus counter-rotating dashed orbit
+  const R2=R*1.1;ctx.strokeStyle='#2ef2ff55';ctx.lineWidth=1;
+  for(let d=0;d<360;d+=5){const ang=(d+rotLon)*rad, big=d%30===0, r1=R2, r2=R2+(big?9:4);
+    ctx.beginPath();ctx.moveTo(cx+Math.cos(ang)*r1,cy+Math.sin(ang)*r1);ctx.lineTo(cx+Math.cos(ang)*r2,cy+Math.sin(ang)*r2);ctx.stroke()}
+  ctx.font='600 10px "JetBrains Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#6fd8eacc';
+  for(const [d,t] of [[-90,'000° N'],[0,'090° E'],[90,'180° S'],[180,'270° W']]){const ang=d*rad;ctx.fillText(t,cx+Math.cos(ang)*(R2+22),cy+Math.sin(ang)*(R2+22))}
+  ctx.setLineDash([2,7]);ctx.lineDashOffset=-now/60;ctx.strokeStyle='#2ef2ff44';ctx.beginPath();ctx.arc(cx,cy,R*1.2,0,7);ctx.stroke();
+  ctx.setLineDash([40,18,4,18]);ctx.lineDashOffset=now/40;ctx.strokeStyle='#2ef2ff2a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R*1.04,0,7);ctx.stroke();ctx.setLineDash([]);
+  // arcs: goods move origin → destination; consumer cash on retail lanes flows back toward the DC
+  hoverHits=[]; const labels=[], A=S?S.an:null;
+  for(const a of arcs){ if(!A||!visibleLane(a))continue;
+    const retail=a.l.mode==='Retail', cash=A.cash.get(a.l.laneId)||0, foc=focusLane===a.l.laneId, k=Math.sqrt(cash/A.maxCash);
+    let col=a.ch?COL.NEW:COL[a.l.status]||COL.ACTIVE, w=a.l.status==='ACTIVE'?1.3:2, al='99', nP=3;
+    if(layer==='cash'){col=a.l.status==='DISRUPTED'?COL.DISRUPTED:retail?'#ff6bd5':'#ffd36b';w=1+6*k;al='aa';nP=2+Math.round(6*k)}
+    else if(layer==='b2c'||layer==='social'||layer==='art'){if(retail){col=a.l.status==='ACTIVE'?'#ff6bd5':COL[a.l.status];w=1.2+5*k;nP=2+Math.round(5*k)}else{al='26';nP=0}}
+    const sp=a.pts.map(([lo,la,alt])=>{const [x,y,z]=proj(lo,la,alt);return [cx+x*R,cy-y*R,z>0||Math.hypot(x,y)>1]});
+    ctx.strokeStyle=col+(foc?'ff':al);ctx.lineWidth=foc?w+1.5:w;ctx.lineCap='round';ctx.beginPath();let on=false;
+    for(const [x,y,v] of sp){if(v){on?ctx.lineTo(x,y):ctx.moveTo(x,y);on=true}else on=false}ctx.stroke();
+    const spd=a.l.status==='DISRUPTED'?0.03:a.l.mode==='Air'?0.25:0.12, back=layer!=='routes'&&retail;
+    for(let j=0;j<nP;j++){let t=((now/1000*spd)+j/nP+a.l.laneId.length*.07)%1;if(back)t=1-t;const p=sp[Math.floor(t*48)];
+      const ii=Math.floor(t*48),q=back?sp[Math.max(0,ii-1)]:sp[Math.min(48,ii+1)];
+      if(p&&p[2]&&q){const ang=Math.atan2(q[1]-p[1],q[0]-p[0]),z=(foc?4.5:layer==='cash'?2.6+2.6*k:3.2);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(ang);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=12;
+        ctx.beginPath();ctx.moveTo(z*1.6,0);ctx.lineTo(-z,z*.9);ctx.lineTo(-z*.4,0);ctx.lineTo(-z,-z*.9);ctx.closePath();ctx.fill();ctx.restore()}}
+    const m=sp[24];if(m&&m[2]){hoverHits.push({x:m[0],y:m[1],lane:a.l});if(layer==='cash'&&!retail&&cash>=A.cashTop)labels.push([m[0],m[1],fm(cash)+'/wk','#ffd36b'])}
+  }
+  // sites and retail markets
+  if(A)for(const n of S.nodes){const [x,y,z]=proj(n.lon,n.lat);if(z<=0)continue;const px=cx+x*R,py=cy-y*R,ch=S.changedIds.has(n.nodeId);
+    if(n.type==='Market'){
+      const spd=+n.b2cSpendUsdWk||0, rk=A.risk.get(n.nodeId);
+      const sx=layer==='social'?S.soc.get(n.nodeId):layer==='art'?S.art.get(n.nodeId):null;
+      if(sx){const r=(7+26*Math.sqrt(sx.mentions/(layer==='art'?A.maxArt:A.maxMent)))*Math.min(zoom,1.6), col=sentCol(sx.sent);
+        const g=ctx.createRadialGradient(px,py,0,px,py,r*.7);g.addColorStop(0,col+'66');g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,r*.7,0,7);ctx.fill();
+        for(let q=0;q<3;q++){const ph=((now/1800)+q/3)%1;ctx.strokeStyle=col+Math.round((1-ph)*200).toString(16).padStart(2,'0');ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(px,py,r*(.25+ph*.9),0,7);ctx.stroke()}
+        if(layer==='art'){const f=S.fan.get(n.nodeId)[0];labels.push([px,py-r*.7-12,`✎ ${f.ex[0]||f.name}`,'#ff9be6'])}else{const t=sx.rising;labels.push([px,py-r*.7-12,`#${t.topic} ${t.wow>=0?'▲':'▼'}${Math.round(Math.abs(t.wow)*100)}%`,col])}}
+      else if(layer!=='routes'){const r=(4+26*Math.sqrt(spd/A.maxSpend))*(layer==='b2c'?1:.6)*Math.min(zoom,1.6);
+        const g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'#ff6bd5bb');g.addColorStop(1,'#ff6bd500');ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();
+        ctx.strokeStyle=rk&&rk.atRisk>0?COL.DISRUPTED:'#ff9be6';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(px,py,r*(.55+.08*Math.sin(now/400)),0,7);ctx.stroke();
+        if(layer==='b2c'&&spd>=A.spendTop)labels.push([px,py-r*.6-10,n.name.replace(' consumers','')+' '+fm(spd),rk&&rk.atRisk>0?COL.DISRUPTED:'#ff9be6'])}
+      ctx.fillStyle='#ff6bd5';ctx.beginPath();ctx.arc(px,py,2.6,0,7);ctx.fill();hoverHits.push({x:px,y:py,node:n});continue}
+    const c=n.type==='Port'?'#2ef2ff':n.type==='Factory'?'#b78cff':n.type==='Supplier'?'#ffc04d':'#8cff6a';
+    ctx.globalAlpha=layer==='b2c'?.45:1;ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(px,py,ch?5:3.6,0,7);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
+    if(ch){ctx.strokeStyle=COL.NEW;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px,py,7+3*Math.sin(now/300),0,7);ctx.stroke()}
+    hoverHits.push({x:px,y:py,node:n});}
+  // labels: money pills first, then network cities, countries, other cities; skip any that would overlap
+  const placed=[], hit=(x0,y0,x1,y1)=>placed.some(b=>x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1]);
+  ctx.textBaseline='middle';ctx.font='600 11px "JetBrains Mono",monospace';ctx.textAlign='center';
+  labels.sort((p,q)=>q[1]-p[1]);
+  for(const [x,y,t,c] of labels){const w=ctx.measureText(t).width+14;if(hit(x-w/2,y-10,x+w/2,y+10))continue;placed.push([x-w/2-2,y-12,x+w/2+2,y+12]);ctx.fillStyle='#040c16e6';ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,20,10);ctx.fill();ctx.strokeStyle=c+'99';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=c;ctx.fillText(t,x,y+.5)}
+  if(showLabels&&A){
+    const put=(x,y,t,font,col,align,halo)=>{ctx.font=font;const w=ctx.measureText(t).width,x0=align==='left'?x:x-w/2;if(x0<4||x0+w>W-4||y<10||y>H-10||hit(x0-3,y-8,x0+w+3,y+8))return false;placed.push([x0-3,y-8,x0+w+3,y+8]);ctx.textAlign=align;if(halo){ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#03101cdd';ctx.strokeText(t,x,y)}ctx.fillStyle=col;ctx.fillText(t,x,y);return true};
+    const seen=new Set();
+    for(const n of S.nodes){const c=n.city||CITY[n.nodeId]||n.name;if(seen.has(c))continue;const [x,y,z]=proj(n.lon,n.lat);if(z<.12)continue;
+      if(put(cx+x*R+8,cy-y*R,c,'600 11.5px Inter,sans-serif','#f0fdff','left',true))seen.add(c)}
+    if(CINFO)for(const c of CINFO){if(c.area<0.011/(zoom*zoom))continue;const [x,y,z]=proj(c.lon,c.lat);if(z<.3)continue;
+      put(cx+x*R,cy-y*R,c.name.toUpperCase(),`600 ${Math.round(9+Math.min(4,c.area*14)*Math.min(zoom,1.5))}px "Chakra Petch",sans-serif`,`rgba(140,235,250,${(0.45+z*0.5).toFixed(2)})`,'center',true)}
+    const maxRank=zoom>=1.6?2:1;
+    for(const [name,la,lo,rk] of CITIES){if(rk>maxRank||seen.has(name))continue;const [x,y,z]=proj(lo,la);if(z<.2)continue;const px=cx+x*R,py=cy-y*R;
+      if(put(px+6,py,name,'500 10.5px Inter,sans-serif','rgba(190,235,248,.78)','left',true)){ctx.fillStyle='#bdf3ff';ctx.beginPath();ctx.arc(px,py,1.8,0,7);ctx.fill()}}
+  }
+  requestAnimationFrame(frame);
+}
+/* countries ship as the artifact's own files (outside hosts are blocked in the viewer) */
+let land=null, borders=null, countries=null, gp=null, CINFO=null, showLabels=true;
+const CITY={"SZX-F1":"Shenzhen","SHA-P":"Shanghai","PUS-P":"Busan","HSC-S":"Hsinchu","PEN-F":"Penang","SIN-H":"Singapore","SGN-F":"Ho Chi Minh City","MAA-S":"Chennai","RTM-P":"Rotterdam","HAM-D":"Hamburg","STR-S":"Stuttgart","MTY-F":"Monterrey","LAX-P":"Los Angeles","MEM-D":"Memphis","CHI-D":"Chicago","EWR-D":"Newark","SSZ-P":"Santos","DUR-P":"Durban","JEA-H":"Dubai","SYD-D":"Sydney","TYO-S":"Tokyo","GDL-S":"Guadalajara","MKT-USW":"Los Angeles","MKT-USM":"Columbus","MKT-USNE":"Boston","MKT-USS":"Dallas","MKT-MEX":"Mexico City","MKT-BR":"Rio de Janeiro","MKT-UK":"London","MKT-DE":"Berlin","MKT-FR":"Paris","MKT-GCC":"Riyadh","MKT-IN":"Mumbai","MKT-CN":"Beijing","MKT-JP":"Osaka","MKT-KR":"Seoul","MKT-AU":"Melbourne","MKT-SEA":"Jakarta"};
+const CITIES=[["New York",40.71,-74.01,1],["Toronto",43.65,-79.38,1],["Vancouver",49.28,-123.12,1],["San Francisco",37.77,-122.42,1],["Miami",25.76,-80.19,1],["Bogotá",4.71,-74.07,1],["Lima",-12.05,-77.04,1],["Buenos Aires",-34.6,-58.38,1],["Santiago",-33.45,-70.67,1],["Lagos",6.52,3.38,1],["Cairo",30.04,31.24,1],["Nairobi",-1.29,36.82,1],["Johannesburg",-26.2,28.05,1],["Istanbul",41.01,28.98,1],["Moscow",55.76,37.62,1],["Madrid",40.42,-3.7,1],["Rome",41.9,12.5,1],["Tehran",35.69,51.39,1],["Karachi",24.86,67.0,1],["Delhi",28.61,77.21,1],["Bangkok",13.76,100.5,1],["Manila",14.6,120.98,1],["Hong Kong",22.32,114.17,1],["Taipei",25.03,121.57,1],["Auckland",-36.85,174.76,1],["Anchorage",61.22,-149.9,1],["Reykjavík",64.15,-21.94,1],
+["Seattle",47.61,-122.33,2],["Denver",39.74,-104.99,2],["Atlanta",33.75,-84.39,2],["Houston",29.76,-95.37,2],["Montreal",45.5,-73.57,2],["Havana",23.11,-82.37,2],["Caracas",10.48,-66.9,2],["Casablanca",33.57,-7.59,2],["Accra",5.6,-0.19,2],["Addis Ababa",9.03,38.74,2],["Kinshasa",-4.44,15.27,2],["Warsaw",52.23,21.01,2],["Stockholm",59.33,18.07,2],["Kyiv",50.45,30.52,2],["Athens",37.98,23.73,2],["Baghdad",33.31,44.36,2],["Almaty",43.24,76.89,2],["Dhaka",23.81,90.41,2],["Kolkata",22.57,88.36,2],["Hanoi",21.03,105.85,2],["Kuala Lumpur",3.14,101.69,2],["Perth",-31.95,115.86,2],["Novosibirsk",55.0,82.93,2],["Vladivostok",43.12,131.89,2],["Ulaanbaatar",47.89,106.91,2],["Honolulu",21.31,-157.86,2]];
+const dproj=d3.geoOrthographic().clipAngle(90);
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(r=>r.json()).then(t110=>{const t50=t110;
+  countries=topojson.feature(t110,t110.objects.countries);
+  CINFO=countries.features.map(f=>{const [lon,lat]=d3.geoCentroid(f);return {name:f.properties.name,lon,lat,area:d3.geoArea(f)}}).filter(c=>c.name).sort((a,b)=>b.area-a.area);
+  land=topojson.feature(t110,t110.objects.land);
+  borders=topojson.mesh(t110,t110.objects.countries,(a,b)=>a!==b);
+  gp=d3.geoPath(dproj,ctx);
+  // sample dense dots from the detailed 50m land, rasterised once
+  const hi=topojson.feature(t50,t50.objects.land), w=1440,h=720, oc=document.createElement('canvas');oc.width=w;oc.height=h;
+  const c=oc.getContext('2d'), pj=d3.geoEquirectangular().fitSize([w,h],{type:'Sphere'});c.fillStyle='#fff';c.beginPath();d3.geoPath(pj,c)(hi);c.fill();
+  const px=c.getImageData(0,0,w,h).data;
+  for(let la=-84;la<=84;la+=0.9){const st=0.9/Math.max(.15,Math.cos(la*rad));for(let lo=-180;lo<180;lo+=st){const [x,y]=pj([lo,la]);if(px[(Math.floor(y)*w+Math.floor(x))*4]>128)dots.push([lo,la])}}
+  $('#loading').remove();
+}).catch(e=>{$('#loading').textContent='Map data failed to load: '+e.message});
+
+/* interaction */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lon:rotLon,tilt};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{
+  if(drag){rotLon=drag.lon+(e.clientX-drag.x)*0.3/zoom;tilt=Math.max(-80,Math.min(80,drag.tilt+(e.clientY-drag.y)*0.3/zoom));$('#tip').style.display='none';return}
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=14;
+  for(const h of hoverHits){const d=Math.hypot(h.x-mx,h.y-my);if(d<bd){bd=d;best=h}}
+  const tip=$('#tip');if(!best){const R=Math.min(W,H)*0.38*zoom,ll=countries&&Math.hypot(mx-W/2,my-H/2)<R?dproj.invert([mx,my]):null,ct=ll&&countries.features.find(f=>d3.geoContains(f,ll));if(ct){tip.innerHTML=`<b>${esc(ct.properties.name)}</b>`;tip.style.display='block';tip.style.left=Math.min(mx+14,W-270)+'px';tip.style.top=(my+14)+'px'}else tip.style.display='none';return}
+  const nm=S.nm; const bn=best.node, rk=bn&&S.an.risk.get(bn.nodeId), lc=best.lane&&S.an.cash.get(best.lane.laneId);
+  tip.innerHTML=bn?(bn.type==='Market'?`<b>${esc(bn.name)}</b><br>B2C spend ${fm(bn.b2cSpendUsdWk)}/wk · ${esc(bn.ecomShare)}% online${S.soc.get(bn.nodeId)?`${S.art.get(bn.nodeId)?`<br>Art ${fm(S.art.get(bn.nodeId).spend)}/wk · #${esc(S.art.get(bn.nodeId).rising.topic)}<br>Most wanted drawn: ${esc(S.fan.get(bn.nodeId).slice(0,2).map(f=>`${f.name} (${f.ex.slice(0,2).join(', ')})`).join('; '))}`:''}<br>${Math.round(S.soc.get(bn.nodeId).mentions/100)/10}K mentions/wk · sentiment ${sgn(S.soc.get(bn.nodeId).sent)} · #${esc(S.soc.get(bn.nodeId).rising.topic)}`:''}${rk&&rk.atRisk?`<br><span style="color:${COL.DISRUPTED}">${fm(rk.atRisk)}/wk at risk</span>`:''}`:`<b>${esc(bn.name)}</b><br>${esc(bn.type)} · ${esc(bn.country)} · risk ${esc(bn.riskScore)}`):`<b>${esc(nm.get(best.lane.fromNodeId)?.name)} → ${esc(nm.get(best.lane.toNodeId)?.name)}</b><br>${esc(best.lane.laneId)} · ${esc(best.lane.mode)} · <span style="color:${COL[best.lane.status]}">${esc(best.lane.status)}</span><br>${best.lane.mode==='Retail'?`${fm(lc)}/wk consumer spend`:`${fm(lc)}/wk goods value · ${esc(best.lane.leadTimeDays)} d lead · ${esc(best.lane.volumeTeuWk)} TEU/wk`}`;
+  tip.style.display='block';tip.style.left=Math.min(mx+14,W-270)+'px';tip.style.top=(my+14)+'px';
+});
+const end=()=>{drag=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(3,zoom*(e.deltaY<0?1.1:.9)))},{passive:false});
+$('#zIn').onclick=()=>zoom=Math.min(3,zoom*1.2);$('#zOut').onclick=()=>zoom=Math.max(.6,zoom/1.2);$('#zReset').onclick=()=>{zoom=1;tilt=22;rotLon=-100;focusLane=null};
+const press=(b,v)=>b.setAttribute('aria-pressed',v);
+$('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#modeSeg button').forEach(x=>press(x,x===b))};
+$('#layerSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;layer=b.dataset.l;document.querySelectorAll('#layerSeg button').forEach(x=>press(x,x===b));legend();if(layer==='b2c')showSide('retail');if(layer==='social')showSide('social');if(layer==='art')showSide('art')};
+function legend(){const L={routes:[['var(--cy)','ACTIVE'],['var(--amb)','DELAYED'],['var(--red)','DISRUPTED'],['var(--grn)','CHANGED ON DAY']],cash:[['#ffd36b','GOODS VALUE $/WK (WIDTH)'],['#ff6bd5','CONSUMER CASH → RETAIL'],['var(--red)','DISRUPTED']],b2c:[['#ff6bd5','B2C SPEND (BUBBLE SIZE)'],['var(--red)','SALES AT RISK'],['var(--amb)','DELAYED FEEDER']],social:[['#8cff6a','POSITIVE SENTIMENT'],['#ffc04d','MIXED'],['#ff5f7a','NEGATIVE'],['#2ef2ff','RIPPLE SIZE = MENTIONS']],art:[['#ff9be6','✎ = TOP DRAWING SUBJECT'],['#8cff6a','POSITIVE ART SENTIMENT'],['#ffc04d','MIXED'],['#ff5f7a','NEGATIVE'],['#2ef2ff','RIPPLE SIZE = ART MENTIONS']]}[layer];
+  $('#legend').innerHTML=L.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'<span>● SITE</span>'}
+const showSide=v=>{document.querySelectorAll('#sideSeg button').forEach(x=>press(x,x.dataset.s===v));$('#pChanges').hidden=v!=='changes';$('#pRetail').hidden=v!=='retail';$('#pSocial').hidden=v!=='social';$('#pArt').hidden=v!=='art'};
+$('#pArt').onclick=e=>{const m=e.target.closest('.mk');if(m)focusOn(m.dataset.id)};
+$('#pSocial').onclick=e=>{const m=e.target.closest('.mk');if(m)focusOn(m.dataset.id)};
+$('#sideSeg').onclick=e=>{const b=e.target.closest('button');if(b)showSide(b.dataset.s)};
+$('#pRetail').onclick=e=>{const m=e.target.closest('.mk');if(m)focusOn(m.dataset.id)};
+$('#chLabels').onclick=e=>{showLabels=!showLabels;press(e.currentTarget,showLabels)};
+$('#oSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;oFilter=b.dataset.o;document.querySelectorAll('#oSeg button').forEach(x=>press(x,x===b));renderOpps()};
+$('#oGrid').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;document.querySelector('nav .tab[data-v=globe]').click();$('#layerSeg button[data-l=social]').click();focusOn(b.dataset.go)};
+$('#chChanged').onclick=e=>{onlyChanged=!onlyChanged;press(e.currentTarget,onlyChanged)};
+$('#chRisk').onclick=e=>{onlyRisk=!onlyRisk;press(e.currentTarget,onlyRisk)};
+$('#chAuto').onclick=e=>{auto=!auto;press(e.currentTarget,auto)};
+const go=d=>{if(d<MIN)d=MIN;if(d>MAX)d=MAX;sel=d;refresh()};
+$('#dPrev').onclick=()=>go(addDays(sel,-1));$('#dNext').onclick=()=>go(addDays(sel,1));$('#dIn').onchange=e=>e.target.value&&go(e.target.value);
+$('#spark').onclick=e=>{const d=e.target.dataset.d;if(d)go(d)};
+const focusOn=id=>{const lane=DATA.lanes.find(l=>l.laneId===id), n=S.nm.get(id)||(lane&&S.nm.get(lane.fromNodeId));if(!n)return;focusLane=lane?id:null;auto=false;press($('#chAuto'),false);rotLon=-n.lon;tilt=Math.max(-60,Math.min(60,n.lat))};
+$('#feed').onclick=e=>{const ev=e.target.closest('.ev');if(ev)focusOn(ev.dataset.id)};
+$('#feed').onkeydown=e=>{if(e.key==='Enter'){const ev=e.target.closest('.ev');if(ev)focusOn(ev.dataset.id)}};
+$('#sForm').onsubmit=e=>{e.preventDefault();query=$('#sIn').value.trim();refresh()};
+$('#lType').onchange=refresh;
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
+const copy=async(txt,el)=>{try{await navigator.clipboard.writeText(txt);el.textContent='Copied ✓'}catch{el.textContent='Copy blocked here; select the text manually.'}setTimeout(()=>el.textContent=el.dataset.l,1600)};
+for(const b of ['#cpLedger','#jCopy'])$(b).dataset.l=$(b).textContent;
+$('#cpLedger').onclick=e=>copy(JSON.stringify(DATA.changes,null,2),e.currentTarget);
+$('#jCopy').onclick=e=>copy(JSON.stringify(DATA.changes.filter(c=>c.changeDate===sel),null,2),e.currentTarget);
+setInterval(()=>{const d=new Date();$('#clock').textContent=`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`},1000);
+
+/* ---------- Foundry adapter (works when self-hosted on a CORS-allowed origin) ---------- */
+const props=o=>o.properties?o.properties:o; // v2 returns flat objects; v1 nested in properties
+function normalise(raw,src){
+  const arr=x=>Array.isArray(x)?x:(x&&Array.isArray(x.data)?x.data:[]);
+  const nodes=arr(raw.nodes).map(props).map(n=>({nodeId:String(n.nodeId),name:n.name||n.nodeId,type:n.type||'Site',country:n.country||'',city:n.city||'',lat:+n.lat,lon:+n.lon,riskScore:n.riskScore??'',b2cSpendUsdWk:n.b2cSpendUsdWk??'',ecomShare:n.ecomShare??''})).filter(n=>isFinite(n.lat)&&isFinite(n.lon));
+  const lanes=arr(raw.lanes).map(props).map(l=>({laneId:String(l.laneId),fromNodeId:String(l.fromNodeId),toNodeId:String(l.toNodeId),mode:l.mode||'Ocean',status:String(l.status||'ACTIVE').toUpperCase(),leadTimeDays:l.leadTimeDays??'',volumeTeuWk:l.volumeTeuWk??'',valuePerTeuUsd:l.valuePerTeuUsd??'',cashUsdWk:l.cashUsdWk??null,present:true}));
+  const changes=arr(raw.changes).map(props).map(c=>({changeId:String(c.changeId),changeDate:String(c.changeDate).slice(0,10),entityType:c.entityType||'Lane',entityId:String(c.entityId),changeType:String(c.changeType||'MODIFIED').toUpperCase(),field:c.field||'',oldValue:c.oldValue??'',newValue:c.newValue??'',source:c.source||''}));
+  if(!nodes.length)throw new Error('No sites with lat/lon found.');
+  // lanes that were ADDED later should start absent; replay in setData handles it
+  return {nodes,lanes,changes,source:src};
+}
+async function listAll(host,ont,type,tok){
+  const out=[];let pt='';
+  do{const u=`https://${host}/api/v2/ontologies/${encodeURIComponent(ont)}/objects/${encodeURIComponent(type)}?pageSize=1000${pt?`&pageToken=${encodeURIComponent(pt)}`:''}`;
+    const r=await fetch(u,{headers:{Authorization:`Bearer ${tok}`}});if(!r.ok)throw new Error(`${type}: HTTP ${r.status}`);
+    const j=await r.json();out.push(...(j.data||[]));pt=j.nextPageToken||'';}while(pt);
+  return out;
+}
+$('#fForm').onsubmit=async e=>{e.preventDefault();const m=$('#fMsg');m.className='msg';m.textContent='Connecting…';
+  const host=$('#fHost').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,''),ont=$('#fOnt').value.trim(),tok=$('#fTok').value.trim();
+  if(!host||!ont||!tok){m.className='msg err';m.textContent='Hostname, ontology and token are all required.';return}
+  try{const [nodes,lanes,changes]=await Promise.all([$('#fNode').value,$('#fLane').value,$('#fChg').value].map(t=>listAll(host,ont,t,tok)));
+    setData(normalise({nodes,lanes,changes},'FOUNDRY · '+host));m.className='msg ok';m.textContent=`Loaded ${nodes.length} sites, ${lanes.length} lanes, ${changes.length} change events.`;
+  }catch(err){m.className='msg err';m.textContent=`Could not reach Foundry: ${err.message}\nIf this page is open inside Claude, outbound calls are blocked by design — host it yourself and add that origin to Foundry's CORS policy, or paste an export on the right.`}
+};
+$('#fDemo').onclick=()=>{setData(demo());$('#fMsg').className='msg';$('#fMsg').textContent='Showing demo data.'};
+$('#jSample').onclick=()=>{$('#jIn').value=JSON.stringify({nodes:[{nodeId:'A',name:'Site A',type:'Factory',country:'US',lat:37.77,lon:-122.42,riskScore:30},{nodeId:'B',name:'Site B',type:'DC',country:'JP',lat:35.68,lon:139.69,riskScore:22}],lanes:[{laneId:'LN-1',fromNodeId:'A',toNodeId:'B',mode:'Ocean',status:'DELAYED',leadTimeDays:21,volumeTeuWk:80}],changes:[{changeId:'CHG-1',changeDate:TODAY,entityType:'Lane',entityId:'LN-1',changeType:'MODIFIED',field:'status',oldValue:'ACTIVE',newValue:'DELAYED',source:'TMS'}]},null,2)};
+$('#jLoad').onclick=()=>{const m=$('#jMsg');try{const d=normalise(JSON.parse($('#jIn').value),'IMPORTED JSON');setData(d);m.className='msg ok';m.textContent=`Imported ${d.nodes.length} sites, ${d.lanes.length} lanes, ${d.changes.length} changes.`}catch(err){m.className='msg err';m.textContent='Import failed: '+err.message}};
+
+setData(demo());
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
