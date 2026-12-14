@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Supply chain globe</title>
-<meta name="claude:search" content="A dark, neon-cyan dotted 3D globe showing supply chain lanes with cash flow per route, consumer retail markets sized by B2C spend, social-listening ripples showing what shoppers talk about and buy by category, an art layer for art spend, trending art topics and the drawing subjects people most want (portraits, pets, florals, anime-style characters and more), a ranked list of B2C business opportunities to start now, between factories, suppliers, ports and distribution centres, with animated arcs. A day-by-day change ledger lets you step through history and see which lanes and sites changed. A connection panel loads objects from a Palantir Foundry ontology or pasted JSON. Similar to a command-centre or logistics control-tower map.">
+<meta name="claude:search" content="A dark, neon-cyan dotted 3D globe showing supply chain lanes with cash flow per route, consumer retail markets sized by B2C spend, social-listening ripples showing what shoppers talk about and buy by category, an art layer for art spend, trending art topics and the drawing subjects people most want (portraits, pets, florals, anime-style characters and more), a ranked list of art creator opportunities for US-based artists selling worldwide (livestreams, video content and full how-to guides), between factories, suppliers, ports and distribution centres, with animated arcs. A day-by-day change ledger lets you step through history and see which lanes and sites changed. A connection panel loads objects from a Palantir Foundry ontology or pasted JSON. Similar to a command-centre or logistics control-tower map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
   <nav role="tablist">
     <button class="tab" role="tab" data-v="globe" aria-selected="true">Globe</button>
     <button class="tab" role="tab" data-v="ledger" aria-selected="false">Change ledger</button>
-    <button class="tab" role="tab" data-v="opps" aria-selected="false">Opportunities <span id="oCount" class="cnt"></span></button>
+    <button class="tab" role="tab" data-v="opps" aria-selected="false">Art creator ideas <span id="oCount" class="cnt"></span></button>
     <button class="tab" role="tab" data-v="network" aria-selected="false">Network</button>
     <button class="tab" role="tab" data-v="foundry" aria-selected="false">Foundry sync</button>
   </nav>
@@ -189,7 +189,7 @@ td.n{text-align:right;font-family:"JetBrains Mono";white-space:nowrap}
 .cnt{font:700 11px "JetBrains Mono";background:#ff6bd5;color:#200;border-radius:999px;padding:1px 7px;margin-left:4px}
 .tab[aria-selected=true] .cnt{background:#022;color:var(--cy)}
 .osum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:4px 0 14px}
-.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.ogrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
 .op{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#0b1a2c,#071120);padding:16px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
 .op::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--oc,#2ef2ff);box-shadow:0 0 14px var(--oc,#2ef2ff)}
 .oh{display:flex;gap:10px;align-items:flex-start}.ork{font:700 22px "JetBrains Mono";color:var(--oc);min-width:34px}
@@ -200,12 +200,15 @@ td.n{text-align:right;font-family:"JetBrains Mono";white-space:nowrap}
 .est{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #10263a;padding-top:8px}.est b{font:700 20px "JetBrains Mono";color:var(--oc)}.est span{font-size:12px;color:var(--mut)}
 .op ol{margin:0;padding-left:20px;font-size:13.5px;color:#cde6ef}.op ol li{margin:2px 0}
 .op .btn{align-self:flex-start}
+.gd{border:1px solid #10263a;border-radius:12px;padding:8px 12px;background:#061020}.gd summary{cursor:pointer;font:700 12px "JetBrains Mono";color:var(--oc);letter-spacing:.04em;min-height:28px;display:flex;align-items:center}.gd h4{margin:10px 0 4px;font:700 13px "Chakra Petch";color:var(--ink)}.gd ul{margin:0;padding-left:18px;font-size:13px;color:#cde6ef}.gd li{margin:2px 0}
+.ipw{border-color:var(--amb)!important;color:var(--amb)!important}
+
 </style>
 <section class="view" id="v-opps">
- <div class="card"><div class="chead"><h2>B2C opportunities you can start now</h2>
-  <div class="seg" id="oSeg"><button data-o="all" aria-pressed="true">ALL</button><button data-o="low" aria-pressed="false">LOW CAPITAL &lt;$2K</button><button data-o="quick" aria-pressed="false">START THIS WEEK</button><button data-o="goods" aria-pressed="false">CONSUMER GOODS</button><button data-o="art" aria-pressed="false">ART</button></div></div>
+ <div class="card"><div class="chead"><h2>Art creator ideas for US-based artists selling worldwide</h2>
+  <div class="seg" id="oSeg"><button data-o="all" aria-pressed="true">ALL</button><button data-o="live" aria-pressed="false">LIVESTREAM</button><button data-o="video" aria-pressed="false">VIDEO</button><button data-o="guide" aria-pressed="false">GUIDES</button><button data-o="low" aria-pressed="false">UNDER $200</button></div></div>
   <div style="padding:14px 16px 18px"><div class="osum" id="oSum"></div><div class="ogrid" id="oGrid"></div>
-  <p class="foot" style="margin-top:14px">Ranked from the sample spend, social, art and supply data shown in this demo, as of the selected date. Revenue figures are rough capture estimates (a small share of the category's weekly spend in that market), not forecasts. Drawing-subject ideas involving characters, teams, idols or musicians must use original work or a licence. Start-up costs are typical ranges for a basic launch and vary by country. Solo sales figures are capped at what one person can realistically fulfil. Check local licensing, tax and food-safety rules, and validate demand before committing money.</p></div>
+  <p class="foot" style="margin-top:14px">Ranked from the sample art spend, drawing-subject and art-topic data in this demo, as of the selected date. Ideas assume you create from the US and sell to audiences anywhere, including the US. Named subjects are real and popular; their request counts are not measured. Income figures are rough ceilings for one creator, not forecasts, and prices are typical starting points. Platforms change their rules and payout thresholds: check each one before you rely on it.</p></div>
  </div>
 </section>
 
@@ -424,91 +427,106 @@ function socialNote(x){
   return `Steady conversation; ${x.loud[0].name.toLowerCase()} dominates (${pct(x.loud[0].mentions/x.mentions)} of mentions).`;
 }
 
-/* ---------- B2C opportunity finder ---------- */
-// cost = rough start-up capital range in USD; solo = one person can run it; max = weekly sales ceiling for a solo operator
+/* ---------- art creator opportunities: livestreams, video content, guides ---------- */
+const FMT={live:'Livestream',video:'Video content',guide:'Guide / course'}, lc=s=>String(s).toLowerCase();
+const exs=(c,n=3)=>(c.ex&&c.ex.length?c.ex.slice(0,n).join(', '):lc(c.topic));
+const subj=c=>lc(c.topic).replace(/^custom /,'');
 const OPT={
-  gap:{t:(c,m)=>`Fill the ${c.name.toLowerCase()} stock gap in ${m}`,eff:'Medium',time:'2–3 weeks',cap:.012,col:'#ff5f7a',cost:[5000,20000],
-    steps:(c,x)=>[`Source ${c.topic} from a regional wholesaler that does not rely on the delayed lane`,`List on the top two marketplaces in ${x.m.country} with 3–5 day delivery promises`,`Run search ads on "${c.topic}" while big-box shelves are thin`]},
-  drop:{t:(c,m)=>`Online storefront for ${c.topic} in ${m}`,eff:'Low',time:'1 week',cap:.006,col:'#2ef2ff',cost:[300,1000],solo:true,max:2500,
-    steps:(c,x)=>[`Pick 10–20 ${c.topic} SKUs from a print-on-demand or drop-ship supplier`,`Launch a one-page store with local currency and shipping`,`Seed it with creators already posting about #${c.topic}`]},
-  bundle:{t:(c,m)=>`${c.topic[0].toUpperCase()+c.topic.slice(1)} gift bundles for ${m}`,eff:'Low',time:'1 week',cap:.008,col:'#ffd36b',cost:[1000,3000],
-    steps:(c,x)=>[`Bundle a hero ${c.topic} item with 2–3 low-cost add-ons${c.name==='Grocery'?' (shelf-stable ingredients, tools, recipe card)':''}`,`Price just under the market's typical gift budget`,`Sell via social shops plus one local pop-up`]},
-  value:{t:(c,m)=>`Value packs for price-sensitive shoppers in ${m}`,eff:'Medium',time:'2–4 weeks',cap:.004,col:'#8cff6a',cost:[20000,60000],
-    steps:(c,x)=>[`Partner with a co-packer on 3 private-label staples`,`Message on savings per basket, matching the ${c.topic} conversation`,`Offer subscription delivery to lock in repeat orders`]},
-  live:{t:(c,m)=>`Creator-led live shopping for ${c.topic} in ${m}`,eff:'Low',time:'Days',cap:.005,col:'#ff6bd5',cost:[500,2000],
-    steps:(c,x)=>[`Book 3 micro-creators already talking about #${c.topic}`,`Run a weekly 45-minute live shopping slot with limited stock`,`Track conversion per creator and double down on the best`]},
-  artdrop:{t:(c,m)=>`Limited-edition original art releases in ${m}`,eff:'Low',time:'1–2 weeks',cap:.02,col:'#ffd36b',cost:[500,2000],
-    steps:(c,x)=>[`Sign 3–5 emerging local artists on a revenue share`,`Release numbered editions of 50 with framing upsell`,`Announce drops on the platforms where #${c.topic} is trending`]},
-  artkit:{t:(c,m)=>`Starter kits for ${c.topic} in ${m}`,eff:'Low',time:'1 week',cap:.02,col:'#2ef2ff',cost:[300,1000],solo:true,max:1500,
-    steps:(c,x)=>[`Assemble a beginner kit with a printed or video guide`,`Partner with a tutor or creator for a free online class`,`Sell kits online and through gift and stationery shops`]},
-  artevent:{t:(c,m)=>`Pop-up art market in ${m} tied to ${c.topic}`,eff:'Medium',time:'2–3 weeks',cap:.015,col:'#8cff6a',cost:[2000,5000],
-    steps:(c,x)=>[`Rent a short-term retail unit or a stall at a seasonal market`,`Curate 15–20 artists with prints, originals and merchandise`,`Charge stall fees plus commission to cover rent`]},
-  // ---- low-capital, solo ideas
-  resell:{t:(c,m)=>`Resell secondhand ${c.name==='Apparel'?'fashion':c.topic} in ${m}`,eff:'Low',time:'Days',cap:.002,col:'#b78cff',cost:[100,500],solo:true,max:1200,
-    steps:(c,x)=>[`Buy underpriced ${c.name==='Apparel'?'clothing':c.topic} at thrift stores, estate sales and local listings`,`Photograph on a plain background and list on two resale apps`,`Reinvest profits; track sell-through per item type`]},
-  pod:{t:(c,m)=>`Print-on-demand ${c.topic} shop for ${m}`,eff:'Low',time:'Days',cap:.004,col:'#ffd36b',cost:[0,200],solo:true,max:1000,
-    steps:(c,x)=>[`Create or license 15–20 designs riffing on #${c.topic}`,`Connect a print-on-demand service so nothing is bought until it sells`,`Post process videos daily where #${c.topic} is trending`]},
-  teach:{t:(c,m)=>`Teach beginner drawing and ${c.topic} classes in ${m}`,eff:'Low',time:'Days',cap:.006,col:'#2ef2ff',cost:[50,300],solo:true,max:1500,
-    steps:(c,x)=>[`Run a free 30-minute online taster to collect sign-ups`,`Sell a 4-session beginner course; offer an in-person option at a café or library room`,`Add a supplies list with affiliate links for extra income`]},
-  affiliate:{t:(c,m)=>`Short-video affiliate channel for ${c.topic} in ${m}`,eff:'Low',time:'Days',cap:.0015,col:'#ff6bd5',cost:[0,100],solo:true,max:800,
-    steps:(c,x)=>[`Join the affiliate programmes of 2–3 retailers selling ${c.topic}`,`Post honest comparison and unboxing videos 4–5 times a week`,`Double down on the format that drives the most link clicks`]},
-  homebake:{t:(c,m)=>`Home-baked holiday treats in ${m}`,eff:'Low',time:'Days',cap:.0015,col:'#8cff6a',cost:[100,400],solo:true,max:900,
-    steps:(c,x)=>[`Check local cottage-food or home-kitchen rules and register if required`,`Offer 3 gift boxes with pre-orders through a simple order form`,`Sell to neighbours, workplaces and local social groups; deliver in batches`]},
-  fancom:{t:(c,m)=>`Drawn-to-order ${c.topic.replace(/^Custom /,'').toLowerCase()} in ${m}`,eff:'Low',time:'Days',cap:.01,col:'#ff6bd5',cost:[0,200],solo:true,max:1200,
-    steps:(c,x)=>[`Post 6–8 samples (${(c.ex||[]).slice(0,3).join(', ')||c.topic.toLowerCase()}) with clear price tiers: sketch, colour, framed`,`Take commissions through a simple form with a 50% deposit`,`Share time-lapses where ${c.topic.toLowerCase()} fans gather online`]},
-  fanip:{t:(c,m)=>`Original ${c.topic.toLowerCase()}-inspired art for ${m} fans`,eff:'Low',time:'Days',cap:.006,col:'#b78cff',cost:[0,300],solo:true,max:900,
-    steps:(c,x)=>[`Fans are asking for ${(c.ex||[]).slice(0,3).join(', ')}: make original characters or scenes in that spirit, not copies of owned characters, logos or real people without a licence`,`Sell prints, stickers and pins through print-on-demand`,`Show up at fan conventions and online fan communities with a small booth or shop link`]},
-  repair:{t:(c,m)=>`Refurbish and resell ${c.topic} in ${m}`,eff:'Low',time:'1 week',cap:.002,col:'#2ef2ff',cost:[300,1500],solo:true,max:1500,
-    steps:(c,x)=>[`Buy used or open-box ${c.topic} in bulk lots`,`Clean, test, replace batteries or screens, and grade condition honestly`,`Sell with a 30-day warranty, which beats most private sellers`]},
+  livedraw:{f:'live',t:(c,m)=>`Live-draw ${subj(c)} commissions on stream for ${m}`,eff:'Low',time:'Days',cost:[0,300],solo:true,cap:.03,max:1500,col:'#ff6bd5',
+    plat:'Twitch, TikTok Live or YouTube Live, with orders through Ko-fi or Etsy',
+    money:c=>['Live commissions: sketch $25–40, full colour $60–120, framed print +$35','Tips and channel subscriptions while you draw','Every stream cut into 3–5 short clips that send viewers back to the next one'],
+    steps:c=>[`Open 5 commission slots and draw the first live: ${exs(c,2)}`,'Stream 3 times a week for 90 minutes at the same time','Post a 30-second timelapse of every finished piece']},
+  speedpaint:{f:'video',t:(c,m)=>`${c.topic} speedpaint and timelapse channel for ${m}`,eff:'Low',time:'Days',cost:[0,150],solo:true,cap:.012,max:700,col:'#2ef2ff',
+    plat:'TikTok, YouTube Shorts and Instagram Reels, with a longer weekly YouTube video',
+    money:c=>['Platform creator payouts once you qualify','Prints and stickers of each finished piece via print-on-demand','Patreon or YouTube memberships for process files and brushes'],
+    steps:c=>[`Film 10 timelapses of ${exs(c,3)} before posting anything`,'Post one short a day; one 8–12 minute full-process video each week','Pin a link to your print shop on every profile']},
+  tutorial:{f:'guide',t:(c,m)=>`How to draw ${subj(c)}: tutorial series plus a paid guide for ${m} buyers`,eff:'Medium',time:'1–2 weeks',cost:[0,200],solo:true,cap:.015,max:1200,col:'#ffd36b',
+    plat:'YouTube for free lessons; Gumroad, Etsy or Teachable for the paid guide',
+    money:c=>['Paid step-by-step guide (PDF + video): $15–29','Bundle with brushes, line-art templates or practice sheets: $35–49','Affiliate links to the exact supplies you use'],
+    steps:c=>[`Record 5 free beginner lessons: ${exs(c,3)}`,'Turn the method into a 20–40 page PDF guide with practice sheets','Link the paid guide in every lesson and pin a comment']},
+  fanorig:{f:'live',t:(c,m)=>`Original character design streams for ${m} fans of ${({'Fan characters (games, comics, anime)':'games, comics and anime','K-pop & music idols':'K-pop and music idols','Sports stars & clubs':'sports stars and clubs'})[c.topic]||lc(c.topic)}`,eff:'Low',time:'Days',cost:[0,200],solo:true,cap:.01,max:900,col:'#b78cff',
+    plat:'Twitch or TikTok Live, with prints and stickers via print-on-demand',
+    money:c=>['Original character adoptables and design commissions: $30–150','Prints, stickers and pins of your own characters','Subscriptions for character-design breakdowns'],
+    steps:c=>[`Fans are asking for ${exs(c,3)}: design original characters in that spirit, never copies of owned characters, logos or real people without a licence`,'Let chat vote on traits live; finish one character per stream','Sell the winning designs as stickers and prints']},
+  challenge:{f:'video',t:(c,m)=>`30-day ${subj(c)} drawing challenge series for ${m}`,eff:'Low',time:'Days',cost:[0,100],solo:true,cap:.008,max:600,col:'#8cff6a',
+    plat:'Instagram and TikTok, with a free Discord or community group',
+    money:c=>['Paid prompt pack and printable challenge calendar: $8–15','Paid community tier with weekly feedback: $5–10/month','Brand deals with art-supply companies once followers join in'],
+    steps:c=>[`Publish 30 prompts: ${exs(c,4)} and variations`,'Post your own entry every day and repost followers who join','Run a live finale stream on day 30']},
+  drawalong:{f:'live',t:(c,m)=>`Weekly beginner draw-along (${lc(c.topic)}) for ${m}`,eff:'Low',time:'1 week',cost:[50,300],solo:true,cap:.02,max:900,col:'#2ef2ff',
+    plat:'YouTube Live or Zoom, with supply kits sold through Etsy or your own shop',
+    money:c=>['Ticketed draw-alongs: $10–20 per seat, or free with tips','Starter supply kits with a printed guide: $25–45','Affiliate links to every tool you use on stream'],
+    steps:c=>[`Pick one simple project per week (${exs(c,3)}) using ${lc(c.topic)}`,'Announce it 5 days ahead with a supply list','Sell the replay plus kit to people who missed it']},
+  printdrop:{f:'live',t:(c,m)=>`Live print-drop shows of ${(c.ex&&c.ex[0])?subj({topic:c.fanTopic||c.topic}):lc(c.topic)} for ${m}`,eff:'Low',time:'1 week',cost:[0,300],solo:true,cap:.02,max:1200,col:'#ffd36b',
+    plat:'TikTok Live or Instagram Live shopping, with print-on-demand fulfilment',
+    money:c=>['Numbered editions of 25–50: $25–60 each','Framing upsell and signed-copy tier','Drop-only subscriber discounts to build a repeat list'],
+    steps:c=>[`Prepare 5 new pieces people there ask for: ${exs(c,3)}`,'Go live for 45 minutes: reveal, story, limited count, countdown','Close the edition when it sells out and announce the next drop']},
+  artvlog:{f:'video',t:(c,m)=>`US art fair and gallery vlog series for ${m}`,eff:'Low',time:'Days',cost:[0,150],solo:true,cap:.01,max:600,col:'#8cff6a',
+    plat:'YouTube for vlogs, TikTok and Reels for highlights',
+    money:c=>['YouTube ad revenue once you qualify','Sponsored visits from galleries, fairs and supply brands','Paid newsletter or guide to local art events'],
+    steps:c=>['Cover fairs, open studios and museum shows near you: walk-throughs, artist interviews, what sold','Publish one long vlog and 5 shorts per event','Interview artists on camera and cross-post with them']},
 };
+// audience markets as seen from a US-based creator (December offsets from UTC)
+const AUD={'MKT-USW':[-8,'English (Spanish captions widen reach)','TikTok, Instagram, YouTube'],'MKT-USM':[-5,'English','TikTok, Instagram, YouTube'],'MKT-USNE':[-5,'English','TikTok, Instagram, YouTube'],'MKT-USS':[-6,'English and Spanish','TikTok, Instagram, YouTube'],
+ 'MKT-MEX':[-6,'Spanish','TikTok, Instagram, Facebook'],'MKT-BR':[-3,'Brazilian Portuguese','TikTok, Instagram, YouTube'],'MKT-UK':[0,'English','TikTok, Instagram, YouTube'],'MKT-DE':[1,'German','Instagram, YouTube, TikTok'],'MKT-FR':[1,'French','Instagram, TikTok, YouTube'],
+ 'MKT-GCC':[3,'Arabic and English','Instagram, TikTok, Snapchat'],'MKT-IN':[5.5,'English and Hindi','Instagram and YouTube (TikTok is banned in India)'],'MKT-CN':[8,'Simplified Chinese','Bilibili, Xiaohongshu, Douyin (most Western apps are blocked; usually needs a local partner)'],
+ 'MKT-JP':[9,'Japanese','X (Twitter), YouTube, pixiv, TikTok'],'MKT-KR':[9,'Korean','Instagram, YouTube, TikTok'],'MKT-AU':[11,'English','Instagram, TikTok, YouTube'],'MKT-SEA':[7,'Indonesian and English','TikTok, Instagram, YouTube']};
+const h12=h=>{h=((h%24)+24)%24;const hh=Math.floor(h),mm=Math.round((h-hh)*60);return `${hh%12||12}${mm?':'+String(mm).padStart(2,'0'):''} ${hh<12?'am':'pm'}`};
+function usTime(id){const a=AUD[id];if(!a)return null;const pt=19-(a[0]+8),et=pt+3,day=pt<0?' (the day before, US time)':'';return {local:'7–9 pm local',pt:`${h12(pt)}–${h12(pt+2)} PT`,et:`${h12(et)}–${h12(et+2)} ET`,day,lang:a[1],plat:a[2],us:/^MKT-US/.test(id)}}
+function guide(o){
+  const T=OPT[o.k],c=o.c,m=o.mk,live=T.f==='live',tag=lc(c.topic).replace(/[^a-z0-9]+/g,''),ex=(c.ex&&c.ex.length?c.ex:[c.topic]);
+  const fmtIdea=['speedpaint','before and after','three styles, one subject','drawing it from chat requests','beginner mistakes to avoid','in 10, 60 and 600 seconds','using one cheap tool only','redrawing my old version','colour palette breakdown','follower photo to finished piece'];
+  return [
+    ['Gear', live?['Phone on a top-down arm (about $30) or a drawing tablet with screen capture','OBS Studio (free) with two scenes: canvas close-up and face cam','Clip-on microphone (about $20) and a daylight lamp']:['Phone on an overhead tripod (about $25) or tablet screen recording','Free editor: CapCut or DaVinci Resolve','Same desk, light and framing every time so your feed is recognisable']],
+    ['Where to publish',[T.plat,'One link-in-bio page listing your shop, commissions and schedule']],
+    ['Content plan: first 10 pieces', Array.from({length:10},(_,i)=>`${ex[i%ex.length]}: ${fmtIdea[i]}`)],
+    [live?'Run of show (90 minutes)':'Production routine', live?['0–5 min: show the reference or request, set the goal for the stream','5–70 min: draw, narrate choices, answer chat, shout out tippers','70–85 min: reveal, sign it, announce price or edition','85–90 min: next stream time, open slots, link to shop']:['Batch-film 5 pieces in one session','Edit to 20–40 seconds for shorts; hook in the first 2 seconds with the finished piece','Write the title as the search phrase people use']],
+    ['Making money', T.money(c)],
+    ['Growing', [`Hashtags: #${tag} plus the exact names people search (${exs(c,4)})`,'Collaborate with two artists your size each month (duets, joint streams)',(()=>{const u=usTime(o.x.m.nodeId);return u?`Post when ${m} is online: ${u.local} = ${u.pt} / ${u.et}${u.day}`:'Post in your audience’s evening'})()]],
+    ['First 7 days', ['Day 1: set up profiles, bio, link page, shop listing','Day 2: make 3 sample pieces to show your style',`Day 3: first ${live?'stream':'post'}; ask what people want drawn next`,'Day 4–5: post daily; reply to every comment','Day 6: open commissions or list the guide','Day 7: review what got the most saves and shares, and make more of that']],
+    ...(()=>{const u=usTime(o.x.m.nodeId);if(!u)return[];return [[u.us?`Selling from the US to ${m}`:`Selling from the US to ${m} (international)`,[
+      `Go live or post at ${u.local} there: ${u.pt} / ${u.et}${u.day}`,
+      `Platforms people there use: ${u.plat}`,
+      `Titles and captions in ${u.lang}; keep the art itself wordless so one piece works everywhere`,
+      ...(u.us?['Ship prints from US print-on-demand; digital guides deliver instantly']:['Digital guides, brushes and templates sell worldwide with no shipping: lead with those','For prints, use a print-on-demand service with printers in or near that region so delivery is days, not weeks; state shipping times and any import duties up front']),
+      'Show prices in local currency at checkout; sell through marketplaces that collect VAT/GST for you where they can, and keep records for your US taxes (not tax advice: check with an accountant)']]]})(),
+    ...(c.ip||o.k==='fanorig'?[['Rights', ['Named characters, logos, teams and real people are owned or protected: share fan art for fun, but sell only original designs or licensed work','When in doubt, change it enough that it is clearly your own character']]]:[])
+  ];
+}
 function opportunities(){
-  const out=[];const add=(k,c,x,ok,art)=>out.push({k,c,x,ok,art,mk:x.m.name.replace(' consumers','')});
-  for(const [id,x] of S.soc){const r=S.an.risk.get(id),ok=!r||!r.atRisk;
-    for(const c of x.cats){
-      if(!ok&&c.wow>.08&&['Electronics','Toys & gaming','Home','Beauty'].includes(c.name))add('gap',c,x,ok,false);
-      if(c.name==='Grocery'&&(c.topic==='food prices'||c.topic==='private label')&&c.sent<.05)add('value',c,x,ok,false);
-      if(c.wow>.15&&+x.m.ecomShare>=35&&c.name!=='Grocery')add('drop',c,x,ok,false);
-      if(c.wow>.1&&(['Toys & gaming','Beauty','Home','Electronics'].includes(c.name)||['holiday baking','meal kits'].includes(c.topic)))add('bundle',c,x,ok,false);
-      if(c.sent>.25&&c.wow>.05)add('live',c,x,ok,false);
-      // solo / low capital
-      if((c.name==='Apparel'&&c.wow>0)||(c.name==='Toys & gaming'&&c.wow>.05))add('resell',c,x,ok,false);
-      if(c.wow>.15&&c.sent>0&&c.name!=='Grocery')add('affiliate',c,x,ok,false);
-      if(c.topic==='holiday baking'&&c.wow>0)add('homebake',c,x,ok,false);
-      if(c.name==='Electronics'&&(c.wow>.05||!ok))add('repair',c,x,ok,false);
-    }}
-  for(const [id,x] of S.art){const r=S.an.risk.get(id),ok=!r||!r.atRisk;
-    for(const c of x.cats){
-      if(c.name==='Original artworks'&&c.wow>.05)add('artdrop',c,x,ok,true);
-      if(['Prints & posters','Digital art'].includes(c.name)&&c.wow>0)add('pod',c,x,ok,true);
-      if(c.name==='Art supplies'&&c.wow>0)add('artkit',c,x,ok,true);
-      if(c.name==='Art supplies')add('teach',c,x,ok,true);
-      if(c.name==='Exhibitions & fairs'&&c.sent>.1)add('artevent',c,x,ok,true);
-    }
-    for(const f of S.fan.get(id).slice(0,3)){if(f.wow<-.05)continue;const c={name:f.group+' drawings',topic:f.name,ex:f.ex,spend:x.spend*f.req/Math.max(1,S.fan.get(id).reduce((a,g)=>a+g.req,0)),wow:f.wow,sent:f.sent};add(f.ip?'fanip':'fancom',c,x,ok,true);
-    }}
-  const mx={true:Math.max(1,...out.filter(o=>o.art).map(o=>o.c.spend)),false:Math.max(1,...out.filter(o=>!o.art).map(o=>o.c.spend))};
-  for(const o of out){const T=OPT[o.k];o.est=o.c.spend*T.cap*(1+Math.max(0,o.c.wow));if(T.max)o.est=Math.min(o.est,T.max);
-    o.score=.3*Math.sqrt(o.c.spend/mx[o.art])+.35*Math.max(-.3,Math.min(.8,o.c.wow))+.15*o.c.sent+(o.ok||o.k==='gap'?.1:-.05)+(T.eff==='Low'?.06:0)+(T.solo?.04:0)}
-  // keep it varied: ≤3 of a type, ≤3 per market, 15 business + 15 solo ideas
-  const pick=[],nk={},nm={},nb={b:0,s:0,a:0},lim={b:12,s:12,a:14};
-  for(const o of out.sort((a,b)=>b.score-a.score)){const T=OPT[o.k],g=o.art?'a':T.solo?'s':'b',mk=o.x.m.nodeId+g;
-    if((nk[o.k]||0)>=(o.k==='fancom'?6:3)||(nm[mk]||0)>=2||nb[g]>=lim[g])continue;nk[o.k]=(nk[o.k]||0)+1;nm[mk]=(nm[mk]||0)+1;nb[g]++;pick.push(o)}
+  const out=[];const add=(k,c,x,ok,base)=>out.push({k,c,x,ok,base,mk:x.m.name.replace(' consumers','')});
+  for(const [id,x] of S.art){const r=S.an.risk.get(id),ok=!r||!r.atRisk,F=S.fan.get(id),tot=Math.max(1,F.reduce((a,g)=>a+g.req,0));
+    for(const f of F.slice(0,4)){if(f.wow<-.1)continue;const c={name:f.group+' drawings',topic:f.name,ex:f.ex,ip:f.ip,req:f.req,spend:x.spend*f.req/tot,wow:f.wow,sent:f.sent};
+      if(f.ip)add('fanorig',c,x,ok,'fan');else{if(['People','Animals','Places'].includes(f.group))add('livedraw',c,x,ok,'fan');add('tutorial',c,x,ok,'fan')}
+      add('speedpaint',c,x,ok,'fan');if(['Style','Nature','Fantasy'].includes(f.group))add('challenge',c,x,ok,'fan')}
+    for(const c0 of x.cats){const c={...c0,ex:F.slice(0,3).map(f=>f.ex[0]).filter(Boolean),fanTopic:F[0].name};
+      if(c.name==='Art supplies'&&c.wow>-.05)add('drawalong',c,x,ok,'cat');
+      if(['Prints & posters','Digital art'].includes(c.name)&&c.wow>-.05)add('printdrop',c,x,ok,'cat');
+      if(c.name==='Exhibitions & fairs'&&c.sent>0&&/^MKT-US/.test(id))add('artvlog',c,x,ok,'cat')}}
+  const mx=Math.max(1,...out.map(o=>o.c.spend));
+  for(const o of out){const T=OPT[o.k];o.est=Math.min(T.max,o.c.spend*T.cap*(1+Math.max(0,o.c.wow)));
+    o.score=.35*Math.sqrt(o.c.spend/mx)+.35*Math.max(-.3,Math.min(.8,o.c.wow))+.15*o.c.sent+(T.cost[1]<=200?.06:0)+(T.f==='live'?.03:0)-(o.x.m.nodeId==='MKT-CN'?.2:0)}
+  const pick=[],nk={},nm={};
+  const seenT=new Set();for(const o of out.sort((a,b)=>b.score-a.score)){const id=o.x.m.nodeId,tt=OPT[o.k].t(o.c,o.mk);if(seenT.has(tt)||(nk[o.k]||0)>=4||(nm[id]||0)>=3)continue;seenT.add(tt);nk[o.k]=(nk[o.k]||0)+1;nm[id]=(nm[id]||0)+1;pick.push(o);if(pick.length>=24)break}
   return pick;
 }
-const money=v=>v>=1000?'$'+(v/1000).toFixed(v%1000?1:0).replace('.0','')+'K':'$'+v, costTxt=T=>`${money(T.cost[0])}–${money(T.cost[1])}`;
+const money=v=>v>=1000?'$'+(v/1000).toFixed(v%1000?1:0).replace('.0','')+'K':'$'+v, costTxt=T=>T.cost[1]===0?'$0':`${money(T.cost[0])}–${money(T.cost[1])}`;
 let oFilter='all';
 function renderOpps(){
-  const all=opportunities(), L=all.filter(o=>oFilter==='all'||(oFilter==='quick'&&(OPT[o.k].time==='Days'||OPT[o.k].time==='1 week'))||(oFilter==='low'&&OPT[o.k].cost[1]<=2000)||(oFilter==='art'&&o.art)||(oFilter==='goods'&&!o.art));
+  const all=opportunities(), L=all.filter(o=>oFilter==='all'||OPT[o.k].f===oFilter||(oFilter==='low'&&OPT[o.k].cost[1]<=200));
   $('#oCount').textContent=all.length;
-  $('#oSum').innerHTML=`<span class="stat"><b>${all.length}</b>IDEAS</span><span class="stat"><b>${all.filter(o=>OPT[o.k].cost[1]<=2000).length}</b>UNDER $2K TO START</span><span class="stat"><b>${all.filter(o=>OPT[o.k].solo).length}</b>SOLO-FRIENDLY</span><span class="stat p"><b>${fm(all.reduce((a,o)=>a+o.est,0))}</b>EST. CAPTURABLE / WK</span><span class="stat"><b>${esc(sel)}</b>AS OF</span>`;
-  $('#oGrid').innerHTML=L.length?L.map((o,i)=>{const T=OPT[o.k],c=o.c,x=o.x,r=S.an.risk.get(x.m.nodeId);
-    return `<article class="op" style="--oc:${T.col}"><div class="oh"><span class="ork">${i+1}</span><div><h3>${esc(T.t(c,o.mk))}</h3><div class="wh">${esc(o.mk)} · ${esc(x.m.city||CITY[x.m.nodeId]||'')} · ${esc(c.name)}</div></div></div>
-    <div class="tags"><span class="${T.eff==='Low'?'q':''}">${T.eff} effort</span><span class="${T.time==='Days'||T.time==='1 week'?'q':''}">Launch in ${T.time}</span><span class="${T.cost[1]<=2000?'q':''}">Start-up ${costTxt(T)}</span>${T.solo?'<span class="q">Solo-friendly</span>':''}<span>#${esc(c.topic)}</span>${c.ex?c.ex.slice(0,2).map(e=>`<span>${esc(e)}</span>`).join(''):''}</div>
-    <div class="ost"><div><b>${fm(c.spend)}</b>category spend / wk</div><div><b class="${c.wow>=0?'up':'dn'}">${arrow(c.wow)}</b>mentions WoW</div><div><b style="color:${sentCol(c.sent)}">${sgn(c.sent)}</b>sentiment</div>
-      <div><b>${esc(x.m.ecomShare)}%</b>online</div><div><b style="color:${o.ok?'var(--grn)':'var(--red)'}">${o.ok?'Flowing':esc(r.worst.status)}</b>supply</div><div><b>${fm(x.m.b2cSpendUsdWk)}</b>market B2C / wk</div></div>
-    <ol>${T.steps(c,x).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-    <div class="est"><span>${T.solo?'Est. weekly sales, one person':'Est. capturable'}</span><b>${T.solo?'up to ':''}${fm(o.est)}/wk</b></div>
-    <button class="btn alt" data-go="${esc(x.m.nodeId)}">Show on globe</button></article>`}).join(''):'<div class="empty">No opportunities match this filter on this date.</div>';
+  const n=f=>all.filter(o=>OPT[o.k].f===f).length;
+  $('#oSum').innerHTML=`<span class="stat"><b>${all.length}</b>ART CREATOR IDEAS</span><span class="stat p"><b>${n('live')}</b>LIVESTREAM</span><span class="stat"><b>${n('video')}</b>VIDEO CONTENT</span><span class="stat w"><b>${n('guide')}</b>GUIDES &amp; COURSES</span><span class="stat"><b>${esc(sel)}</b>AS OF</span>`;
+  $('#oGrid').innerHTML=L.length?L.map((o,i)=>{const T=OPT[o.k],c=o.c,x=o.x;
+    return `<article class="op" style="--oc:${T.col}"><div class="oh"><span class="ork">${i+1}</span><div><h3>${esc(T.t(c,o.mk))}</h3><div class="wh">${esc(o.mk)} · ${esc(x.m.city||CITY[x.m.nodeId]||'')} · ${esc(o.k==='printdrop'&&c.fanTopic?c.fanTopic:c.topic)}</div></div></div>
+    <div class="tags"><span class="q">${FMT[T.f]}</span><span class="${T.cost[1]<=200?'q':''}">Start-up ${costTxt(T)}</span><span class="${T.time==='Days'?'q':''}">Launch in ${T.time}</span><span>${T.eff} effort</span>${c.ip?'<span class="ipw">IP: originals only</span>':''}</div>
+    ${c.ex&&c.ex.length?`<div class="mm">What people want: ${c.ex.slice(0,4).map(esc).join(' · ')}</div>`:''}
+    ${(()=>{const u=usTime(x.m.nodeId);return u?`<div class="mm">From the US → ${esc(o.mk)}: post ${esc(u.pt)} / ${esc(u.et)}${esc(u.day)} · captions in ${esc(u.lang)}</div>`:''})()}
+    <div class="ost"><div><b>${o.base==='fan'?(c.req/1000).toFixed(1)+'K':fm(c.spend)}</b>${o.base==='fan'?'art requests / wk':'category spend / wk'}</div><div><b class="${c.wow>=0?'up':'dn'}">${arrow(c.wow)}</b>WoW</div><div><b style="color:${sentCol(c.sent)}">${sgn(c.sent)}</b>sentiment</div>
+      <div><b>${fm(x.spend)}</b>market art spend / wk</div><div><b>${esc(x.m.ecomShare)}%</b>shops online</div><div><b>${esc(((AUD[x.m.nodeId]||[0,'',T.plat])[2]).split(',')[0].split(' (')[0])}</b>lead platform there</div></div>
+    <ol>${T.steps(c).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <details class="gd"><summary>Open full guide</summary>${guide(o).map(([h,items])=>`<h4>${esc(h)}</h4><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}</details>
+    <div class="est"><span>Est. weekly income, one creator</span><b>up to ${fm(o.est)}/wk</b></div>
+    <button class="btn alt" data-go="${esc(x.m.nodeId)}">Show on globe</button></article>`}).join(''):'<div class="empty">No ideas match this filter on this date.</div>';
 }
 
 /* ---------- UI state ---------- */
@@ -736,7 +754,7 @@ $('#sideSeg').onclick=e=>{const b=e.target.closest('button');if(b)showSide(b.dat
 $('#pRetail').onclick=e=>{const m=e.target.closest('.mk');if(m)focusOn(m.dataset.id)};
 $('#chLabels').onclick=e=>{showLabels=!showLabels;press(e.currentTarget,showLabels)};
 $('#oSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;oFilter=b.dataset.o;document.querySelectorAll('#oSeg button').forEach(x=>press(x,x===b));renderOpps()};
-$('#oGrid').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;document.querySelector('nav .tab[data-v=globe]').click();$('#layerSeg button[data-l=social]').click();focusOn(b.dataset.go)};
+$('#oGrid').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;document.querySelector('nav .tab[data-v=globe]').click();$('#layerSeg button[data-l=art]').click();focusOn(b.dataset.go)};
 $('#chChanged').onclick=e=>{onlyChanged=!onlyChanged;press(e.currentTarget,onlyChanged)};
 $('#chRisk').onclick=e=>{onlyRisk=!onlyRisk;press(e.currentTarget,onlyRisk)};
 $('#chAuto').onclick=e=>{auto=!auto;press(e.currentTarget,auto)};
